@@ -1,0 +1,44 @@
+{
+  "en-GB": [
+    "Official Mini Panel announcements, release notes and project updates. Posting is reserved for the project team.",
+    "Installation guides, tutorials, upgrades and practical Mini Panel tips.",
+    "Ask questions and troubleshoot Mini Panel. Include your panel version, OS and relevant logs without secrets.",
+    "Website setup, runtimes, databases, DNS, SSL certificates and email.",
+    "Backup providers, schedules, retention, restores and storage troubleshooting.",
+    "Security configuration and safe operating practices. Report suspected vulnerabilities privately; do not post exploit details or credentials.",
+    "Reproducible bugs: include Mini Panel version, OS, steps, expected behavior and sanitized logs.",
+    "Suggest improvements and explain the problem your requested feature would solve.",
+    "Meet other Mini Panel users. Choose the language section that suits you.",
+    "General discussion and community help in English.",
+    "Discuss Mini Panel, share experience and get community support in Vietnamese.",
+    "Discuss Mini Panel installation, usage experience and community topics in Chinese."
+  ],
+  "vi": [
+    "Thông báo chính thức, ghi chú phát hành và cập nhật của dự án Mini Panel. Chỉ nhóm phát triển được đăng bài trong mục này.",
+    "Hướng dẫn cài đặt, sử dụng, nâng cấp và các mẹo thực tế dành cho Mini Panel.",
+    "Đặt câu hỏi và khắc phục sự cố Mini Panel. Vui lòng cung cấp phiên bản panel, hệ điều hành và nhật ký liên quan đã loại bỏ thông tin nhạy cảm.",
+    "Thiết lập website, môi trường chạy ứng dụng, cơ sở dữ liệu, DNS, chứng chỉ SSL và email.",
+    "Nhà cung cấp sao lưu, lịch chạy, thời gian lưu giữ, khôi phục và xử lý sự cố lưu trữ.",
+    "Cấu hình bảo mật và vận hành an toàn. Vui lòng báo cáo riêng các lỗ hổng nghi ngờ; không đăng chi tiết khai thác hoặc thông tin đăng nhập.",
+    "Báo cáo lỗi có thể tái hiện: nêu phiên bản Mini Panel, hệ điều hành, các bước thực hiện, kết quả mong đợi và nhật ký đã loại bỏ thông tin nhạy cảm.",
+    "Đề xuất cải tiến và giải thích vấn đề mà tính năng bạn mong muốn sẽ giải quyết.",
+    "Giao lưu với người dùng Mini Panel khác. Hãy chọn khu vực ngôn ngữ phù hợp với bạn.",
+    "Thảo luận chung và hỗ trợ cộng đồng bằng tiếng Anh.",
+    "Thảo luận, chia sẻ kinh nghiệm và hỗ trợ cộng đồng Mini Panel bằng tiếng Việt.",
+    "Trao đổi bằng tiếng Trung về cài đặt, kinh nghiệm sử dụng Mini Panel và các chủ đề cộng đồng."
+  ],
+  "zh-CN": [
+    "Mini Panel 官方公告、版本说明和项目动态。本版块仅限项目团队发帖。",
+    "Mini Panel 安装指南、使用教程、升级说明和实用技巧。",
+    "提问并排查 Mini Panel 使用问题。请提供面板版本、操作系统及已移除敏感信息的相关日志。",
+    "网站配置、应用运行环境、数据库、DNS、SSL 证书和邮件。",
+    "备份服务提供商、计划任务、保留策略、数据恢复和存储问题排查。",
+    "安全配置与安全运维。发现疑似漏洞请私下报告，不要公开利用细节或登录凭据。",
+    "提交可复现的问题：请注明 Mini Panel 版本、操作系统、操作步骤、预期结果及已移除敏感信息的日志。",
+    "提出改进建议，并说明所需功能能够解决什么问题。",
+    "与其他 Mini Panel 用户交流。请选择适合自己的语言版块。",
+    "使用英语进行日常交流和社区互助。",
+    "使用越南语讨论 Mini Panel、分享经验并获得社区支持。",
+    "使用中文交流 Mini Panel 的安装、使用经验与社区话题。"
+  ]
+}

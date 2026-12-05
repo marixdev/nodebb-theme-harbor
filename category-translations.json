@@ -1,0 +1,44 @@
+{
+  "en-GB": [
+    "News & Releases",
+    "Guides & Installation",
+    "Q&A & Support",
+    "Sites, Email & Domains",
+    "Backups & Storage",
+    "Security",
+    "Bug Reports",
+    "Feature Requests",
+    "Community",
+    "English Chat",
+    "Vietnamese Chat · Tiếng Việt",
+    "Chinese Chat · 中文"
+  ],
+  "vi": [
+    "Tin tức & Phiên bản",
+    "Hướng dẫn & Cài đặt",
+    "Hỏi đáp & Hỗ trợ",
+    "Website, Email & Tên miền",
+    "Sao lưu & Lưu trữ",
+    "Bảo mật",
+    "Báo lỗi",
+    "Đề xuất tính năng",
+    "Cộng đồng",
+    "Trò chuyện tiếng Anh",
+    "Trò chuyện tiếng Việt",
+    "Trò chuyện tiếng Trung"
+  ],
+  "zh-CN": [
+    "新闻与版本发布",
+    "指南与安装",
+    "问答与支持",
+    "网站、邮件与域名",
+    "备份与存储",
+    "安全",
+    "问题反馈",
+    "功能建议",
+    "社区",
+    "英语交流",
+    "越南语交流",
+    "中文交流"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "nodebb-theme-harbor",
+  "version": "1.0.0",
+  "description": "Harbor Community: a clean NodeBB child theme of Harmony with light/dark modes and English, Vietnamese and Simplified Chinese support.",
+  "main": "library.js",
+  "nbbpm": {
+    "compatibility": "^4.16.0"
+  },
+  "keywords": [
+    "nodebb",
+    "theme",
+    "mini-panel",
+    "mpanel"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marixdev/nodebb-theme-harbor.git"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/marixdev/nodebb-theme-harbor",
+  "bugs": {
+    "url": "https://github.com/marixdev/nodebb-theme-harbor/issues"
+  },
+  "author": "marixdev",
+  "dependencies": {
+    "nodebb-theme-harmony": "3.3.15"
+  },
+  "files": [
+    "library.js",
+    "plugin.json",
+    "theme.json",
+    "theme.scss",
+    "scss/",
+    "templates/",
+    "public/",
+    "languages/",
+    "category-translations.json",
+    "category-descriptions.json",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ]
+}

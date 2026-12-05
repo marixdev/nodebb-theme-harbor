@@ -1,0 +1,7 @@
+{
+  "id": "nodebb-theme-harbor",
+  "name": "Harbor Community",
+  "description": "A clean, terminal-inspired community theme for NodeBB, built on Harmony.",
+  "url": "https://github.com/marixdev/nodebb-theme-harbor",
+  "baseTheme": "nodebb-theme-harmony"
+}

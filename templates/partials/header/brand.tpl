@@ -1,0 +1,44 @@
+<div class="container-lg px-md-4 brand-container mp-topbar">
+	<div class="col-12 d-flex align-items-center gap-3 py-3 {{{ if config.theme.centerHeaderElements }}}justify-content-center{{{ end }}}">
+		<div component="brand/wrapper" class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+			{{{ if brand:logo }}}
+			<a component="brand/anchor" href="{{{ if brand:logo:url }}}{brand:logo:url}{{{ else }}}{relative_path}/{{{ end }}}" title="{{tx("global:header.brand-logo")}}">
+				<img component="brand/logo" alt="{{{ if brand:logo:alt }}}{brand:logo:alt}{{{ else }}}{{tx("global:header.brand-logo")}}{{{ end }}}" class="{brand:logo:display}" src="{{cacheBustedUrl(brand:logo, brand:logo:updatedAt)}}" />
+			</a>
+			{{{ else }}}
+			<a href="{relative_path}/" class="mp-mark d-lg-none text-decoration-none" aria-hidden="true" tabindex="-1">mp</a>
+			{{{ end }}}
+			<a component="siteTitle" class="text-truncate text-decoration-none" href="{{{ if title:url }}}{title:url}{{{ else }}}{relative_path}/{{{ end }}}">
+				<h1 class="mp-site-title mb-0 text-truncate">{config.siteTitle}</h1>
+			</a>
+			<span class="mp-chip d-none d-md-inline-flex"><span class="mp-pulse" aria-hidden="true"></span>GPL-3.0 &middot; Go</span>
+		</div>
+		<nav class="mp-toplinks d-none d-md-flex align-items-center gap-1" aria-label="{{tx("mpanel:project-links")}}">
+			<a href="https://mpanel.biz" target="_blank" rel="noopener">{{tx("mpanel:docs")}}</a>
+			<a href="https://github.com/marixdev/mini-panel/releases" target="_blank" rel="noopener">{{tx("mpanel:releases")}}</a>
+			<a href="https://github.com/marixdev/mini-panel" target="_blank" rel="noopener" aria-label="{{tx("mpanel:github-repo")}}"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
+		</nav>
+		<div class="dropdown mp-lang">
+			<button type="button" class="mp-lang-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{tx("mpanel:change-language")}}" title="{{tx("mpanel:change-language")}}">
+				<i class="fa-solid fa-language" aria-hidden="true"></i>
+				<span class="mp-lang-code" data-mp-lang-current>EN</span>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-end p-1 mp-lang-menu" role="menu" aria-label="{{tx("mpanel:language")}}">
+				<li><button type="button" class="dropdown-item rounded-1 d-flex align-items-center justify-content-between gap-3" role="menuitemradio" data-mp-lang="en-GB" aria-checked="false"><span>English</span><span class="mp-lang-tag">EN</span></button></li>
+				<li><button type="button" class="dropdown-item rounded-1 d-flex align-items-center justify-content-between gap-3" role="menuitemradio" data-mp-lang="vi" aria-checked="false"><span>Tiếng Việt</span><span class="mp-lang-tag">VI</span></button></li>
+				<li><button type="button" class="dropdown-item rounded-1 d-flex align-items-center justify-content-between gap-3" role="menuitemradio" data-mp-lang="zh-CN" aria-checked="false"><span>简体中文</span><span class="mp-lang-tag">中文</span></button></li>
+			</ul>
+		</div>
+		<button type="button" class="mp-theme-toggle" data-mp-theme-toggle data-label-dark="{{tx("mpanel:theme.to-dark")}}" data-label-light="{{tx("mpanel:theme.to-light")}}" aria-label="{{tx("mpanel:theme.to-dark")}}" aria-pressed="false" title="{{tx("mpanel:theme.to-dark")}}">
+			<i class="fa-solid fa-moon mp-icon-moon" aria-hidden="true"></i>
+			<i class="fa-solid fa-sun mp-icon-sun" aria-hidden="true"></i>
+		</button>
+		{{{ if widgets.brand-header.length }}}
+		<div data-widget-area="brand-header" class="d-flex gap-2 justify-content-end align-items-center">
+			{{{each widgets.brand-header}}}
+			{{./html}}
+			{{{end}}}
+		</div>
+		{{{ end }}}
+	</div>
+</div>
