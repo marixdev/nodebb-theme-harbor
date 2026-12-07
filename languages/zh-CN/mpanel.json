@@ -1,4 +1,5 @@
 {
+  "support": "支持 Mini Panel",
   "eyebrow": "Mini Panel 社区",
   "hero.title": "一起轻松管理小型 VPS。",
   "hero.lead": "Mini Panel 的问答、教程和版本动态。使用 Go 编写的单文件主机控制面板，可在 1 GB 内存服务器上管理 Nginx、PHP、MariaDB、SSL、邮件和备份。",

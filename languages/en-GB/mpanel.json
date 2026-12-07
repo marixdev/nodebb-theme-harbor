@@ -1,4 +1,5 @@
 {
+  "support": "Support Mini Panel",
 	"eyebrow": "Mini Panel Community",
 	"hero.title": "Run small VPS hosting, together.",
 	"hero.lead": "Help, guides and release talk for Mini Panel — the single-binary hosting control panel written in Go. Nginx, PHP, MariaDB, SSL, mail and backups on a 1 GB server.",
