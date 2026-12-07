@@ -1,4 +1,5 @@
 {
+  "support": "Ủng hộ Mini Panel",
 	"eyebrow": "Cộng đồng Mini Panel",
 	"hero.title": "Cùng nhau vận hành VPS hosting nhỏ gọn.",
 	"hero.lead": "Hỏi đáp, hướng dẫn và tin phát hành của Mini Panel — bảng điều khiển hosting một file thực thi viết bằng Go. Nginx, PHP, MariaDB, SSL, mail và sao lưu trên server 1 GB.",
