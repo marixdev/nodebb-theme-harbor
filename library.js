@@ -29,8 +29,8 @@ Object.values(categoryNames).forEach(list => list.forEach((name, index) => known
 theme.localizeCategories = async function (data) {
  if (data.res.locals.isAdminPage) return data;
  const lang = data.req.query.lang || data.res.locals.config?.userLang || 'en-GB';
- const code = lang.toLowerCase().split('-')[0];
- const locale = { en: 'en-GB', vi: 'vi', zh: 'zh-CN', ja: 'ja', ko: 'ko' }[code] || 'en-GB';
+ const code = typeof lang === 'string' ? lang.toLowerCase().split('-')[0] : '';
+ const locale = SUPPORTED_LANGS.find((candidate) => candidate.split('-')[0] === code) || 'en-GB';
  const names = categoryNames[locale];
  function translateName(value) {
   return typeof value === 'string' && knownNames.has(value) ? names[knownNames.get(value)] : value;
