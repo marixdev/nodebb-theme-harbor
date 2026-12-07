@@ -46,13 +46,14 @@
 
 	function currentLang() {
 		const lang = (window.config && config.userLang) || document.documentElement.lang || 'en-GB';
-		return lang.toLowerCase().startsWith('zh') ? 'zh-CN' : (lang.toLowerCase().startsWith('vi') ? 'vi' : 'en-GB');
+		const code = lang.toLowerCase().split('-')[0];
+		return { vi: 'vi', zh: 'zh-CN', ja: 'ja', ko: 'ko' }[code] || 'en-GB';
 	}
 
 	function syncLang() {
 		const lang = currentLang();
 		document.querySelectorAll('[data-mp-lang-current]').forEach((el) => {
-			el.textContent = lang === 'zh-CN' ? '中文' : (lang === 'vi' ? 'VI' : 'EN');
+			el.textContent = ({ 'zh-CN': '中文', vi: 'VI', ja: '日本語', ko: '한국어' })[lang] || 'EN';
 		});
 		document.querySelectorAll('[data-mp-lang]').forEach((item) => {
 			item.setAttribute('aria-checked', String(item.getAttribute('data-mp-lang') === lang));
