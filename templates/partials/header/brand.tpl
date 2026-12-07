@@ -27,6 +27,8 @@
 				<li><button type="button" class="dropdown-item rounded-1 d-flex align-items-center justify-content-between gap-3" role="menuitemradio" data-mp-lang="en-GB" aria-checked="false"><span>English</span><span class="mp-lang-tag">EN</span></button></li>
 				<li><button type="button" class="dropdown-item rounded-1 d-flex align-items-center justify-content-between gap-3" role="menuitemradio" data-mp-lang="vi" aria-checked="false"><span>Tiếng Việt</span><span class="mp-lang-tag">VI</span></button></li>
 				<li><button type="button" class="dropdown-item rounded-1 d-flex align-items-center justify-content-between gap-3" role="menuitemradio" data-mp-lang="zh-CN" aria-checked="false"><span>简体中文</span><span class="mp-lang-tag">中文</span></button></li>
+				<li><button type="button" class="dropdown-item rounded-1 d-flex align-items-center justify-content-between gap-3" role="menuitemradio" data-mp-lang="ja" aria-checked="false"><span>日本語</span><span class="mp-lang-tag">JA</span></button></li>
+				<li><button type="button" class="dropdown-item rounded-1 d-flex align-items-center justify-content-between gap-3" role="menuitemradio" data-mp-lang="ko" aria-checked="false"><span>한국어</span><span class="mp-lang-tag">KO</span></button></li>
 			</ul>
 		</div>
 		<button type="button" class="mp-theme-toggle" data-mp-theme-toggle data-label-dark="{{tx("mpanel:theme.to-dark")}}" data-label-light="{{tx("mpanel:theme.to-light")}}" aria-label="{{tx("mpanel:theme.to-dark")}}" aria-pressed="false" title="{{tx("mpanel:theme.to-dark")}}">

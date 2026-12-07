@@ -5,7 +5,7 @@
 const harmony = require.main.require('nodebb-theme-harmony/library');
 
 const LANG_COOKIE = 'mp-lang';
-const SUPPORTED_LANGS = ['en-GB', 'vi', 'zh-CN'];
+const SUPPORTED_LANGS = ['en-GB', 'vi', 'zh-CN', 'ja', 'ko'];
 
 const theme = Object.create(harmony);
 
@@ -29,7 +29,8 @@ Object.values(categoryNames).forEach(list => list.forEach((name, index) => known
 theme.localizeCategories = async function (data) {
  if (data.res.locals.isAdminPage) return data;
  const lang = data.req.query.lang || data.res.locals.config?.userLang || 'en-GB';
- const locale = lang.startsWith('zh') ? 'zh-CN' : (lang.startsWith('vi') ? 'vi' : 'en-GB');
+ const code = lang.toLowerCase().split('-')[0];
+ const locale = { en: 'en-GB', vi: 'vi', zh: 'zh-CN', ja: 'ja', ko: 'ko' }[code] || 'en-GB';
  const names = categoryNames[locale];
  function translateName(value) {
   return typeof value === 'string' && knownNames.has(value) ? names[knownNames.get(value)] : value;
