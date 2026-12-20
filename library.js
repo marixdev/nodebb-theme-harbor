@@ -20,6 +20,7 @@ theme.applyLanguageCookie = async function (data) {
 };
 
 // Translate presentation data per request; keep database names and URLs unchanged.
+const localizeRelease = require('./localize-release');
 const categoryNames = require('./category-translations.json');
 const categoryDescriptions = require('./category-descriptions.json');
 const knownNames = new Map();
@@ -56,6 +57,7 @@ theme.localizeCategories = async function (data) {
  }
  data.templateData = localize(data.templateData);
  if (typeof data.templateData.title === 'string') data.templateData.title = translateName(data.templateData.title);
+ localizeRelease(data.templateData, locale);
  return data;
 };
 

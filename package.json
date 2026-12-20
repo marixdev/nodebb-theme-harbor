@@ -27,6 +27,8 @@
   },
   "files": [
     "library.js",
+    "localize-release.js",
+    "release-translations/",
     "plugin.json",
     "theme.json",
     "theme.scss",

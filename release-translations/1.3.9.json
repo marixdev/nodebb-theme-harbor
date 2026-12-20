@@ -1,0 +1,119 @@
+{
+  "vi": {
+    "released": "Ngày phát hành",
+    "added": "Tính năng mới",
+    "change": "Quản trị viên có thể đổi loại của website đã tạo sang bất kỳ loại nào Mini Panel hỗ trợ ngay trong trang Tổng quan. Mini Panel giữ tài khoản và dữ liệu của website, đồng thời khôi phục cấu hình trước đó nếu quá trình chuyển đổi thất bại.",
+    "docs": "Hướng dẫn đổi loại website",
+    "release": "Bản phát hành trên GitHub",
+    "changelog": "Toàn bộ nhật ký thay đổi",
+    "original": "Xem bản gốc tiếng Anh"
+  },
+  "zh-CN": {
+    "released": "发布日期",
+    "added": "新增功能",
+    "change": "管理员可以在概览页将现有网站切换为 Mini Panel 支持的任意类型。Mini Panel 会保留网站账号和数据；如果转换失败，会恢复原有配置。",
+    "docs": "如何更改网站类型",
+    "release": "GitHub 上的发布版本",
+    "changelog": "完整更新日志",
+    "original": "查看英文原文"
+  },
+  "ja": {
+    "released": "リリース日",
+    "added": "新機能",
+    "change": "管理者は概要ページから、既存サイトを Mini Panel がサポートする任意の種類に変更できます。サイトのアカウントとデータは保持され、変換に失敗した場合は以前の設定に戻ります。",
+    "docs": "サイトの種類を変更する方法",
+    "release": "GitHub のリリース",
+    "changelog": "変更履歴の全文",
+    "original": "英語の原文を表示"
+  },
+  "ko": {
+    "released": "릴리스 날짜",
+    "added": "새 기능",
+    "change": "관리자는 개요에서 기존 웹사이트를 Mini Panel이 지원하는 모든 유형으로 변경할 수 있습니다. 사이트 계정과 데이터는 유지되며, 변환에 실패하면 이전 구성이 복원됩니다.",
+    "docs": "웹사이트 유형 변경 방법",
+    "release": "GitHub 릴리스",
+    "changelog": "전체 변경 내역",
+    "original": "영어 원문 보기"
+  },
+  "de": {
+    "released": "Veröffentlichungsdatum",
+    "added": "Neue Funktion",
+    "change": "Administratoren können den Typ einer bestehenden Website in der Übersicht auf jeden von Mini Panel unterstützten Typ umstellen. Website-Konto und Daten bleiben erhalten. Schlägt die Umstellung fehl, wird die vorherige Konfiguration wiederhergestellt.",
+    "docs": "Website-Typ ändern",
+    "release": "Veröffentlichung auf GitHub",
+    "changelog": "Vollständiges Änderungsprotokoll",
+    "original": "Englischen Originaltext anzeigen"
+  },
+  "fr": {
+    "released": "Date de sortie",
+    "added": "Nouvelle fonctionnalité",
+    "change": "Depuis la page Vue d’ensemble, les administrateurs peuvent convertir un site existant vers tout type pris en charge par Mini Panel. Le compte du site et ses données sont conservés. En cas d’échec, la configuration précédente est restaurée.",
+    "docs": "Changer le type de site",
+    "release": "Version sur GitHub",
+    "changelog": "Journal complet des modifications",
+    "original": "Voir le texte original en anglais"
+  },
+  "es": {
+    "released": "Fecha de publicación",
+    "added": "Nueva función",
+    "change": "Desde la vista general, los administradores pueden convertir un sitio existente a cualquier tipo compatible con Mini Panel. Se conservan la cuenta del sitio y sus datos. Si falla la conversión, se restaura la configuración anterior.",
+    "docs": "Cómo cambiar el tipo de sitio",
+    "release": "Versión en GitHub",
+    "changelog": "Registro completo de cambios",
+    "original": "Ver el original en inglés"
+  },
+  "pt-BR": {
+    "released": "Data de lançamento",
+    "added": "Novo recurso",
+    "change": "Na página Visão geral, administradores podem converter um site existente para qualquer tipo compatível com o Mini Panel. A conta e os dados do site são preservados. Em caso de falha na conversão, a configuração anterior é restaurada.",
+    "docs": "Como alterar o tipo de site",
+    "release": "Versão no GitHub",
+    "changelog": "Histórico completo de alterações",
+    "original": "Ver o original em inglês"
+  },
+  "id": {
+    "released": "Tanggal rilis",
+    "added": "Fitur baru",
+    "change": "Administrator dapat mengubah situs yang sudah ada ke jenis apa pun yang didukung Mini Panel dari halaman Ringkasan. Akun dan data situs tetap tersimpan. Jika konversi gagal, konfigurasi sebelumnya dipulihkan.",
+    "docs": "Cara mengubah jenis situs",
+    "release": "Rilis di GitHub",
+    "changelog": "Catatan perubahan lengkap",
+    "original": "Lihat teks asli dalam bahasa Inggris"
+  },
+  "ru": {
+    "released": "Дата выпуска",
+    "added": "Новая функция",
+    "change": "Администраторы могут изменить тип существующего сайта на любой тип, поддерживаемый Mini Panel, на странице обзора. Учётная запись и данные сайта сохраняются. Если преобразование не удастся, будет восстановлена прежняя конфигурация.",
+    "docs": "Как изменить тип сайта",
+    "release": "Релиз на GitHub",
+    "changelog": "Полный список изменений",
+    "original": "Показать оригинал на английском"
+  },
+  "tr": {
+    "released": "Yayın tarihi",
+    "added": "Yeni özellik",
+    "change": "Yöneticiler, Genel Bakış sayfasından mevcut bir web sitesinin türünü Mini Panel’in desteklediği herhangi bir türe dönüştürebilir. Site hesabı ve veriler korunur. Dönüştürme başarısız olursa önceki yapılandırma geri yüklenir.",
+    "docs": "Web sitesi türü nasıl değiştirilir?",
+    "release": "GitHub sürümü",
+    "changelog": "Tam değişiklik günlüğü",
+    "original": "İngilizce özgün metni göster"
+  },
+  "th": {
+    "released": "วันที่เผยแพร่",
+    "added": "ฟีเจอร์ใหม่",
+    "change": "ผู้ดูแลระบบสามารถเปลี่ยนประเภทของเว็บไซต์ที่มีอยู่เป็นประเภทใดก็ได้ที่ Mini Panel รองรับจากหน้าภาพรวม ระบบจะเก็บบัญชีและข้อมูลของเว็บไซต์ไว้ หากเปลี่ยนประเภทไม่สำเร็จ ระบบจะคืนค่าการตั้งค่าเดิม",
+    "docs": "วิธีเปลี่ยนประเภทเว็บไซต์",
+    "release": "รุ่นที่เผยแพร่บน GitHub",
+    "changelog": "บันทึกการเปลี่ยนแปลงฉบับเต็ม",
+    "original": "ดูต้นฉบับภาษาอังกฤษ"
+  },
+  "fil": {
+    "released": "Petsa ng release",
+    "added": "Bagong feature",
+    "change": "Mula sa pahina ng Pangkalahatang-ideya, maaaring ilipat ng mga administrator ang isang umiiral na website sa alinmang uri na suportado ng Mini Panel. Pinapanatili ang account at data ng site. Ibinabalik ang dating configuration kung mabigo ang conversion.",
+    "docs": "Paano palitan ang uri ng website",
+    "release": "Release sa GitHub",
+    "changelog": "Buong talaan ng mga pagbabago",
+    "original": "Tingnan ang orihinal sa Ingles"
+  }
+}
