@@ -24,5 +24,14 @@
   "change-language": "切换语言",
   "theme.to-dark": "切换至深色模式",
   "theme.to-light": "切换至浅色模式",
-  "term.copy-manual": "按 Ctrl+C"
+  "term.copy-manual": "按 Ctrl+C",
+  "new-posts": "最新帖子",
+  "community-chat": "社区聊天",
+  "chat-login": "登录后聊天",
+  "chat-message": "输入消息",
+  "community-error": "无法加载社区动态。",
+  "empty-chat": "暂无消息。",
+  "empty-posts": "暂无帖子。",
+  "open-chat": "打开聊天",
+  "send-chat": "发送"
 }

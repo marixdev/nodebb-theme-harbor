@@ -24,5 +24,14 @@
   "change-language": "Dili değiştir",
   "theme.to-dark": "Koyu modu aç",
   "theme.to-light": "Açık modu aç",
-  "term.copy-manual": "Ctrl+C tuşlarına basın"
+  "term.copy-manual": "Ctrl+C tuşlarına basın",
+  "new-posts": "Yeni gönderiler",
+  "community-chat": "Topluluk sohbeti",
+  "chat-login": "Sohbet etmek için giriş yapın",
+  "chat-message": "Mesaj yazın",
+  "community-error": "Topluluk etkinliği yüklenemedi.",
+  "empty-chat": "Henüz mesaj yok.",
+  "empty-posts": "Henüz gönderi yok.",
+  "open-chat": "Sohbeti aç",
+  "send-chat": "Gönder"
 }

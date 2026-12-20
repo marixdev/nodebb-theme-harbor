@@ -24,5 +24,14 @@
   "change-language": "Sprache ändern",
   "theme.to-dark": "Dunkelmodus aktivieren",
   "theme.to-light": "Hellmodus aktivieren",
-  "term.copy-manual": "Strg+C drücken"
+  "term.copy-manual": "Strg+C drücken",
+  "new-posts": "Neue Beiträge",
+  "community-chat": "Community-Chat",
+  "chat-login": "Zum Chatten anmelden",
+  "chat-message": "Nachricht schreiben",
+  "community-error": "Community-Aktivitäten konnten nicht geladen werden.",
+  "empty-chat": "Noch keine Nachrichten.",
+  "empty-posts": "Noch keine Beiträge.",
+  "open-chat": "Chat öffnen",
+  "send-chat": "Senden"
 }

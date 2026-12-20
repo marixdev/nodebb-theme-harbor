@@ -24,5 +24,14 @@
   "change-language": "言語を変更",
   "theme.to-dark": "ダークモードに切り替え",
   "theme.to-light": "ライトモードに切り替え",
-  "term.copy-manual": "Ctrl+Cを押す"
+  "term.copy-manual": "Ctrl+Cを押す",
+  "new-posts": "新着投稿",
+  "community-chat": "コミュニティチャット",
+  "chat-login": "ログインしてチャット",
+  "chat-message": "メッセージを入力",
+  "community-error": "コミュニティのアクティビティを読み込めませんでした。",
+  "empty-chat": "メッセージはまだありません。",
+  "empty-posts": "投稿はまだありません。",
+  "open-chat": "チャットを開く",
+  "send-chat": "送信"
 }

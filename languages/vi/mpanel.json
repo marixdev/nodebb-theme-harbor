@@ -24,5 +24,14 @@
   "change-language": "Đổi ngôn ngữ",
   "theme.to-dark": "Chuyển sang giao diện tối",
   "theme.to-light": "Chuyển sang giao diện sáng",
-  "term.copy-manual": "Nhấn Ctrl+C"
+  "term.copy-manual": "Nhấn Ctrl+C",
+  "new-posts": "Bài viết mới",
+  "community-chat": "Trò chuyện cộng đồng",
+  "chat-login": "Đăng nhập để trò chuyện",
+  "chat-message": "Nhập tin nhắn",
+  "community-error": "Không tải được hoạt động cộng đồng.",
+  "empty-chat": "Chưa có tin nhắn.",
+  "empty-posts": "Chưa có bài viết.",
+  "open-chat": "Mở trò chuyện",
+  "send-chat": "Gửi"
 }

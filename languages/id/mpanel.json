@@ -24,5 +24,14 @@
   "change-language": "Ubah bahasa",
   "theme.to-dark": "Aktifkan mode gelap",
   "theme.to-light": "Aktifkan mode terang",
-  "term.copy-manual": "Tekan Ctrl+C"
+  "term.copy-manual": "Tekan Ctrl+C",
+  "new-posts": "Kiriman baru",
+  "community-chat": "Obrolan komunitas",
+  "chat-login": "Masuk untuk mengobrol",
+  "chat-message": "Tulis pesan",
+  "community-error": "Aktivitas komunitas gagal dimuat.",
+  "empty-chat": "Belum ada pesan.",
+  "empty-posts": "Belum ada kiriman.",
+  "open-chat": "Buka obrolan",
+  "send-chat": "Kirim"
 }

@@ -24,5 +24,14 @@
   "change-language": "Change language",
   "theme.to-dark": "Switch to dark mode",
   "theme.to-light": "Switch to light mode",
-  "term.copy-manual": "Press Ctrl+C"
+  "term.copy-manual": "Press Ctrl+C",
+  "new-posts": "New posts",
+  "community-chat": "Community chat",
+  "chat-login": "Log in to chat",
+  "chat-message": "Write a message",
+  "community-error": "Could not load community activity.",
+  "empty-chat": "No messages yet.",
+  "empty-posts": "No posts yet.",
+  "open-chat": "Open chat",
+  "send-chat": "Send"
 }

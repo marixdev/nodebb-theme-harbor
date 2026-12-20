@@ -24,5 +24,14 @@
   "change-language": "Palitan ang wika",
   "theme.to-dark": "I-on ang dark mode",
   "theme.to-light": "I-on ang light mode",
-  "term.copy-manual": "Pindutin ang Ctrl+C"
+  "term.copy-manual": "Pindutin ang Ctrl+C",
+  "new-posts": "Mga bagong post",
+  "community-chat": "Chat ng komunidad",
+  "chat-login": "Mag-log in para makipag-chat",
+  "chat-message": "Sumulat ng mensahe",
+  "community-error": "Hindi ma-load ang aktibidad ng komunidad.",
+  "empty-chat": "Wala pang mensahe.",
+  "empty-posts": "Wala pang post.",
+  "open-chat": "Buksan ang chat",
+  "send-chat": "Ipadala"
 }

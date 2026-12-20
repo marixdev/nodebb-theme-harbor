@@ -24,5 +24,14 @@
   "change-language": "언어 변경",
   "theme.to-dark": "다크 모드로 전환",
   "theme.to-light": "라이트 모드로 전환",
-  "term.copy-manual": "Ctrl+C를 누르세요"
+  "term.copy-manual": "Ctrl+C를 누르세요",
+  "new-posts": "새 게시물",
+  "community-chat": "커뮤니티 채팅",
+  "chat-login": "로그인하여 채팅하기",
+  "chat-message": "메시지 입력",
+  "community-error": "커뮤니티 활동을 불러오지 못했습니다.",
+  "empty-chat": "아직 메시지가 없습니다.",
+  "empty-posts": "아직 게시물이 없습니다.",
+  "open-chat": "채팅 열기",
+  "send-chat": "보내기"
 }

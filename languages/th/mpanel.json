@@ -24,5 +24,14 @@
   "change-language": "เปลี่ยนภาษา",
   "theme.to-dark": "เปิดโหมดมืด",
   "theme.to-light": "เปิดโหมดสว่าง",
-  "term.copy-manual": "กด Ctrl+C"
+  "term.copy-manual": "กด Ctrl+C",
+  "new-posts": "โพสต์ใหม่",
+  "community-chat": "แชตชุมชน",
+  "chat-login": "เข้าสู่ระบบเพื่อแชต",
+  "chat-message": "พิมพ์ข้อความ",
+  "community-error": "โหลดกิจกรรมชุมชนไม่ได้",
+  "empty-chat": "ยังไม่มีข้อความ",
+  "empty-posts": "ยังไม่มีโพสต์",
+  "open-chat": "เปิดแชต",
+  "send-chat": "ส่ง"
 }

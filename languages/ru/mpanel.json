@@ -24,5 +24,14 @@
   "change-language": "Изменить язык",
   "theme.to-dark": "Включить тёмную тему",
   "theme.to-light": "Включить светлую тему",
-  "term.copy-manual": "Нажмите Ctrl+C"
+  "term.copy-manual": "Нажмите Ctrl+C",
+  "new-posts": "Новые публикации",
+  "community-chat": "Чат сообщества",
+  "chat-login": "Войдите, чтобы общаться",
+  "chat-message": "Напишите сообщение",
+  "community-error": "Не удалось загрузить активность сообщества.",
+  "empty-chat": "Сообщений пока нет.",
+  "empty-posts": "Публикаций пока нет.",
+  "open-chat": "Открыть чат",
+  "send-chat": "Отправить"
 }

@@ -24,5 +24,14 @@
   "change-language": "Cambiar idioma",
   "theme.to-dark": "Activar modo oscuro",
   "theme.to-light": "Activar modo claro",
-  "term.copy-manual": "Pulsa Ctrl+C"
+  "term.copy-manual": "Pulsa Ctrl+C",
+  "new-posts": "Publicaciones nuevas",
+  "community-chat": "Chat de la comunidad",
+  "chat-login": "Inicia sesión para chatear",
+  "chat-message": "Escribe un mensaje",
+  "community-error": "No se pudo cargar la actividad de la comunidad.",
+  "empty-chat": "Todavía no hay mensajes.",
+  "empty-posts": "Todavía no hay publicaciones.",
+  "open-chat": "Abrir chat",
+  "send-chat": "Enviar"
 }
