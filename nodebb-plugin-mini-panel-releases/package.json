@@ -1,6 +1,6 @@
 {
   "name": "nodebb-plugin-mini-panel-releases",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Publish and localize Mini Panel releases on NodeBB",
   "license": "MIT",
   "main": "library.js",
@@ -16,6 +16,7 @@
     "github.js",
     "service.js",
     "import-harbor.js",
-    "templates/"
+    "templates/",
+    "public/admin.js"
   ]
 }

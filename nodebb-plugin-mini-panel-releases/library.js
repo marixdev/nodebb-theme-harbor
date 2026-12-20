@@ -1,6 +1,6 @@
 'use strict';
 
-const { createHmac, timingSafeEqual } = require('node:crypto');
+const { createHmac, randomBytes, timingSafeEqual } = require('node:crypto');
 const { makeGitHub, repo, tagPattern, languages } = require('./github');
 const { makeService } = require('./service');
 const importHarbor = require('./import-harbor');
@@ -77,12 +77,21 @@ async function runPoll() {
   }
 }
 
-function signed(req) {
-  const secret = options.webhookSecret;
+const webhookKey = prefix + ':webhook';
+const webhookPath = '/mini-panel-releases/github';
+const adminPath = '/admin/plugins/mini-panel-releases';
+
+async function webhookSecret() {
+  return options.webhookSecret || await db.getObjectField(webhookKey, 'secret');
+}
+
+async function signed(req) {
   const signature = req.get('X-Hub-Signature-256') || '';
-  if (typeof secret !== 'string' || !secret || !Buffer.isBuffer(req.rawBody) || !/^sha256=[a-f0-9]{64}$/.test(signature)) {
+  if (!Buffer.isBuffer(req.rawBody) || !/^sha256=[a-f0-9]{64}$/.test(signature)) {
     return false;
   }
+  const secret = await webhookSecret();
+  if (!secret) return false;
   const expected = createHmac('sha256', secret).update(req.rawBody).digest();
   return timingSafeEqual(expected, Buffer.from(signature.slice(7), 'hex'));
 }
@@ -90,27 +99,13 @@ function signed(req) {
 exports.init = async function ({ app, middleware }) {
   if (!configured) return;
   const base = nconf.get('relative_path') || '';
-  const adminPath = '/admin/plugins/mini-panel-releases';
-  routeHelpers.setupAdminPageRoute(app, adminPath, [], async (req, res) => {
-    if (!await user.isAdministrator(req.uid)) return res.sendStatus(403);
-    return res.render('admin/plugins/mini-panel-releases', {
-      refreshUrl: base + adminPath + '/refresh',
-      csrf: generateToken(req),
-      refreshed: req.query.refreshed === '1',
-    });
-  });
-  app.post(base + adminPath + '/refresh', middleware.admin.checkPrivileges, middleware.applyCSRF, async (req, res) => {
-    if (!await user.isAdministrator(req.uid)) return res.sendStatus(403);
+  app.post(base + webhookPath, async (req, res) => {
     try {
-      await service.sync(req.body?.tag, { ref: req.body?.commit, refresh: true, existingOnly: true });
-      return res.redirect(303, base + adminPath + '?refreshed=1');
+      if (!await signed(req)) return res.sendStatus(401);
     } catch (err) {
-      winston.warn('[' + prefix + '] Translation refresh failed: ' + err.message);
-      return res.status(400).send('Translation refresh failed. Check the tag, commit and NodeBB logs.');
+      winston.warn('[' + prefix + '] Could not verify webhook: ' + err.message);
+      return res.sendStatus(503);
     }
-  });
-  app.post(base + '/mini-panel-releases/github', async (req, res) => {
-    if (!signed(req)) return res.sendStatus(401);
     if (req.get('X-GitHub-Event') === 'ping') return res.sendStatus(204);
     const body = req.body || {};
     const tag = body.release?.tag_name;
@@ -143,6 +138,53 @@ exports.init = async function ({ app, middleware }) {
       return res.sendStatus(503);
     }
   });
+};
+
+let generatingKey = false;
+exports.adminRoutes = async function ({ router, middleware }) {
+  if (!configured) return;
+  const base = nconf.get('relative_path') || '';
+  const authenticate = async req => req.uid > 0 && await user.isAdministrator(req.uid);
+  async function render(req, res, extra = {}) {
+    res.set('Cache-Control', 'no-store');
+    return res.render('admin/plugins/mini-panel-releases', {
+      csrf: generateToken(req),
+      refreshUrl: base + adminPath + '/refresh',
+      generateUrl: base + adminPath + '/webhook-key',
+      webhookUrl: String(nconf.get('url')).replace(/\/$/, '') + webhookPath,
+      webhookConfigured: Boolean(await webhookSecret()),
+      refreshed: req.query.refreshed === '1',
+      ...extra,
+    });
+  }
+  routeHelpers.setupAdminPageRoute(router, adminPath, [], async (req, res) => {
+    if (!await authenticate(req)) return res.sendStatus(403);
+    return render(req, res);
+  });
+  router.post(adminPath + '/webhook-key', middleware.applyCSRF, middleware.admin.buildHeader,
+    middleware.admin.isAdminPage, routeHelpers.tryRoute(async (req, res) => {
+      if (!await authenticate(req)) return res.sendStatus(403);
+      if (generatingKey) return res.sendStatus(409);
+      generatingKey = true;
+      try {
+        if (await webhookSecret()) return res.redirect(303, base + adminPath);
+        const newSecret = randomBytes(32).toString('hex');
+        await db.setObjectField(webhookKey, 'secret', newSecret);
+        return await render(req, res, { newSecret });
+      } finally {
+        generatingKey = false;
+      }
+    }));
+  router.post(adminPath + '/refresh', middleware.applyCSRF, routeHelpers.tryRoute(async (req, res) => {
+    if (!await authenticate(req)) return res.sendStatus(403);
+    try {
+      await service.sync(req.body?.tag, { ref: req.body?.commit, refresh: true, existingOnly: true });
+      return res.redirect(303, base + adminPath + '?refreshed=1');
+    } catch (err) {
+      winston.warn('[' + prefix + '] Translation refresh failed: ' + err.message);
+      return res.status(400).send('Translation refresh failed. Check the tag, commit and NodeBB logs.');
+    }
+  }));
 };
 
 exports.adminMenu = async function (header) {
