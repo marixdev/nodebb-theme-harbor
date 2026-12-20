@@ -23,5 +23,6 @@
   "language": "言語",
   "change-language": "言語を変更",
   "theme.to-dark": "ダークモードに切り替え",
-  "theme.to-light": "ライトモードに切り替え"
+  "theme.to-light": "ライトモードに切り替え",
+  "term.copy-manual": "Ctrl+Cを押す"
 }

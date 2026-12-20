@@ -47,13 +47,16 @@
 	function currentLang() {
 		const lang = (window.config && config.userLang) || document.documentElement.lang || 'en-GB';
 		const code = lang.toLowerCase().split('-')[0];
-		return { vi: 'vi', zh: 'zh-CN', ja: 'ja', ko: 'ko' }[code] || 'en-GB';
+		const option = Array.from(document.querySelectorAll('[data-mp-lang]')).find((item) =>
+			item.dataset.mpLang.toLowerCase().split('-')[0] === code);
+		return option ? option.dataset.mpLang : 'en-GB';
 	}
 
 	function syncLang() {
 		const lang = currentLang();
 		document.querySelectorAll('[data-mp-lang-current]').forEach((el) => {
-			el.textContent = ({ 'zh-CN': '中文', vi: 'VI', ja: '日本語', ko: '한국어' })[lang] || 'EN';
+			const tag = document.querySelector(`[data-mp-lang="${lang}"] .mp-lang-tag`);
+			el.textContent = tag ? tag.textContent : 'EN';
 		});
 		document.querySelectorAll('[data-mp-lang]').forEach((item) => {
 			item.setAttribute('aria-checked', String(item.getAttribute('data-mp-lang') === lang));
@@ -98,7 +101,7 @@ $(document).on('click', '[data-mp-copy]', async function () {
 		label.textContent = label.getAttribute('data-copied') || 'copied';
 		button.classList.add('is-copied');
 	} catch (err) {
-		label.textContent = 'press Ctrl+C';
+		label.textContent = label.getAttribute('data-copy-manual') || 'Press Ctrl+C';
 		const range = document.createRange();
 		range.selectNodeContents(source);
 		const selection = window.getSelection();

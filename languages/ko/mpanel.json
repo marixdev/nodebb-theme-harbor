@@ -23,5 +23,6 @@
   "language": "언어",
   "change-language": "언어 변경",
   "theme.to-dark": "다크 모드로 전환",
-  "theme.to-light": "라이트 모드로 전환"
+  "theme.to-light": "라이트 모드로 전환",
+  "term.copy-manual": "Ctrl+C를 누르세요"
 }

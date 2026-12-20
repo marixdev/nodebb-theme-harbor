@@ -1,6 +1,6 @@
 # Harbor Community — hướng dẫn cài đặt
 
-Giao diện NodeBB dựa trên **Harmony**, dành cho cộng đồng Mini Panel. Có chế độ sáng/tối, menu mobile, chuyển ngôn ngữ Anh–Việt–Trung giản thể và dịch tên/mô tả 12 chuyên mục tiêu chuẩn.
+Giao diện NodeBB dựa trên **Harmony**, dành cho cộng đồng Mini Panel. Có chế độ sáng/tối, menu mobile, chuyển giữa 14 ngôn ngữ và dịch tên/mô tả 12 chuyên mục tiêu chuẩn.
 
 Đã kiểm tra với **NodeBB 4.16.9**, **Node.js 24**, **Harmony 3.3.15**. npm tự cài phiên bản Harmony phụ thuộc. Đây là gói giao diện, không phải bộ cài NodeBB; không chạy seed hay thay đổi dữ liệu forum.
 
@@ -22,7 +22,7 @@ Vào **Admin → Appearance → Themes**, kích hoạt **Harbor Community**, bui
 
 Forum mẫu dùng `/home/mpnforum/htdocs`, entry `forum-start.cjs`. Không đổi entry của máy khác theo ví dụ này. Nếu cấu hình nằm ngoài thư mục NodeBB, thêm `--config=/duong/dan/tuyet/doi/config.json` vào lệnh NodeBB. Không đưa mật khẩu hay OAuth secret vào repo theme.
 
-Kiểm tra trang chủ, chuyên mục, bài viết, đăng nhập, menu mobile và ba ngôn ngữ sau khi cài. Tải lại không dùng cache nếu trình duyệt còn giữ CSS cũ.
+Kiểm tra trang chủ, chuyên mục, bài viết, đăng nhập, menu mobile và 14 ngôn ngữ sau khi cài. Tải lại không dùng cache nếu trình duyệt còn giữ CSS cũ.
 
 ## Cập nhật hoặc cài lại đúng bản
 
@@ -41,12 +41,12 @@ Tên cũ là `nodebb-theme-mpanel`. Cài Harbor Community song song, kích hoạ
 
 ## Tùy chỉnh
 
-- Giao diện: `languages/en-GB/mpanel.json`, `languages/vi/mpanel.json`, `languages/zh-CN/mpanel.json`.
+- Giao diện: `languages/<mã-ngôn-ngữ>/mpanel.json`. Với tiếng Filipino, chuỗi của NodeBB chưa có bản dịch sẽ hiển thị bằng tiếng Anh.
 - Tên chuyên mục: `category-translations.json`.
 - Mô tả: `category-descriptions.json`.
 - Liên kết/nhận diện: các template `partials/header/brand.tpl`, `partials/sidebar-left.tpl`, `partials/mpanel/hero.tpl` trong thư mục `templates`.
 
-Các mục ở cùng vị trí trong danh sách tương ứng với cùng một chuyên mục ở cả ba ngôn ngữ. Theme nhận diện theo tên đã khai báo, không phụ thuộc ID. Khi thêm bản dịch, thêm đủ mục tương ứng cho cả ba ngôn ngữ trong cả hai file JSON. Chuyên mục ngoài danh sách giữ nguyên văn bản gốc.
+Các mục ở cùng vị trí trong danh sách tương ứng với cùng một chuyên mục ở cả 14 ngôn ngữ. Theme nhận diện theo tên đã khai báo, không phụ thuộc ID. Khi thêm bản dịch, thêm đủ mục tương ứng cho cả 14 ngôn ngữ trong cả hai file JSON. Chuyên mục ngoài danh sách giữ nguyên văn bản gốc.
 
 Tên/mô tả được dịch khi hiển thị trang công khai và dữ liệu điều hướng trang. Tên trong database, slug, URL và biểu mẫu quản trị không đổi. Nội dung bài viết, tiêu đề do người dùng viết và API/socket khác không tự dịch. Namespace `mpanel` được giữ để tương thích, không phải tên gói cài.
 

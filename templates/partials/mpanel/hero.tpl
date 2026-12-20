@@ -25,7 +25,7 @@
 				<span class="mp-term-prompt" aria-hidden="true">#</span>
 				<code id="mp-install-cmd">curl -fsSL https://mpanel.biz/install.sh | sh</code>
 				<button type="button" class="mp-copy" data-mp-copy="#mp-install-cmd" aria-label="{{tx("mpanel:term.copy-label")}}">
-					<i class="fa fa-copy" aria-hidden="true"></i><span class="mp-copy-label" data-copy="{{tx("mpanel:term.copy")}}" data-copied="{{tx("mpanel:term.copied")}}">{{tx("mpanel:term.copy")}}</span>
+					<i class="fa fa-copy" aria-hidden="true"></i><span class="mp-copy-label" data-copy="{{tx("mpanel:term.copy")}}" data-copied="{{tx("mpanel:term.copied")}}" data-copy-manual="{{tx("mpanel:term.copy-manual")}}">{{tx("mpanel:term.copy")}}</span>
 				</button>
 			</div>
 			<div class="mp-term-out"><span class="mp-ok">[ ok ]</span> {{tx("mpanel:term.checksum")}}</div>

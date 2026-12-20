@@ -7,7 +7,7 @@ A clean, terminal-inspired NodeBB child theme of **Harmony**, built for the [Min
 ## Features
 
 - Light/dark modes with readable mobile account menus.
-- English, Vietnamese and Simplified Chinese language switcher.
+- Language switcher with 14 locales.
 - Localized names and descriptions for Mini Panel's twelve standard categories, including headings and breadcrumbs.
 - Responsive navigation, project introduction and copyable installation command.
 - Bundled JetBrains Mono fonts; no external font CDN required.
@@ -35,7 +35,7 @@ In **Admin → Appearance → Themes**, activate **Harbor Community**, rebuild a
 
 The demo uses `/home/mpnforum/htdocs` and `forum-start.cjs`; these are deployment examples, not required paths. Keep the entry file used by your own service. The theme needs no database password, SMTP password or OAuth secret.
 
-If NodeBB's configuration is outside the application directory, add `--config=/absolute/path/config.json` to NodeBB commands. After activation, check the home page, categories, topics, login, mobile account menus and all three languages. Clear browser cache if old CSS remains.
+If NodeBB's configuration is outside the application directory, add `--config=/absolute/path/config.json` to NodeBB commands. After activation, check the home page, categories, topics, login, mobile account menus and all 14 languages. Clear browser cache if old CSS remains.
 
 ## Fixed revisions and upgrades
 
@@ -54,7 +54,7 @@ The previous private deployment name was `nodebb-theme-mpanel`. Install Harbor C
 
 ## Localization and branding
 
-The switcher saves a guest language cookie and also attempts to save signed-in users' language preference. Supported codes: `en-GB`, `vi`, `zh-CN`.
+The switcher saves a guest language cookie and also attempts to save signed-in users' language preference. Supported codes: `en-GB`, `vi`, `zh-CN`, `ja`, `ko`, `de`, `fr`, `es`, `pt-BR`, `id`, `ru`, `tr`, `th`, `fil`. Harbor includes Filipino translations for its own interface and category labels. NodeBB core strings without a Filipino translation use the upstream English fallback.
 
 | Content | Source |
 | --- | --- |

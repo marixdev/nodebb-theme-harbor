@@ -23,5 +23,6 @@
   "language": "语言",
   "change-language": "切换语言",
   "theme.to-dark": "切换至深色模式",
-  "theme.to-light": "切换至浅色模式"
+  "theme.to-light": "切换至浅色模式",
+  "term.copy-manual": "按 Ctrl+C"
 }
