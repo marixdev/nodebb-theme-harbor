@@ -14,7 +14,7 @@ function link(url, label) {
 	return '<a href="' + escapeHtml(url) + '">' + escapeHtml(label) + '</a>';
 }
 
-module.exports = function localizeRelease(topic, locale) {
+function renderPilot(topic, locale) {
 	if (Number(topic?.tid) !== 33 || Number(topic.mainPid) !== 39 || !Array.isArray(topic.posts)) {
 		return;
 	}
@@ -41,4 +41,37 @@ module.exports = function localizeRelease(topic, locale) {
 		escapeHtml(translation.added) + '</h3><ul><li>' + escapeHtml(translation.change) + '</li></ul><p>' +
 		links.join(' · ') + '</p><p><code>mpn update -apply</code></p><details><summary>' +
 		escapeHtml(translation.original) + '</summary><div lang="en">' + original + '</div></details></div>';
+};
+
+module.exports = async function localizeRelease(topic, locale, parseMarkdown) {
+	if (Number(topic?.cid) !== 1 || !Array.isArray(topic.posts) || !Object.hasOwn(translations, locale)) {
+		return;
+	}
+	if (Number(topic.tid) === 33) {
+		renderPilot(topic, locale);
+		return;
+	}
+
+	const title = topic.titleRaw || topic.title;
+	const version = typeof title === 'string' ? /^Mini Panel v(\d+\.\d+\.\d+)$/.exec(title)?.[1] : null;
+	const post = topic.posts.find(item => Number(item?.pid) === Number(topic.mainPid));
+	if (!version || typeof post?.content !== 'string' || !post.content.trim()) {
+		return;
+	}
+
+	// The locale is checked against the bundled pilot dictionary before loading it.
+	const archive = require('./release-translations/archive/' + locale + '.json');
+	const markdown = Object.hasOwn(archive, version) ? archive[version] : null;
+	if (!markdown) {
+		return;
+	}
+	const rendered = await parseMarkdown(markdown);
+	if (typeof rendered !== 'string' || !rendered.trim() || rendered.trim() === markdown.trim()) {
+		return;
+	}
+	const translation = translations[locale];
+	const github = 'https://github.com/marixdev/mini-panel/releases/tag/v' + version;
+	post.content = '<div lang="' + escapeHtml(locale) + '">' + rendered +
+		'<p>' + link(github, translation.release) + '</p><details><summary>' +
+		escapeHtml(translation.original) + '</summary><div lang="en">' + post.content + '</div></details></div>';
 };

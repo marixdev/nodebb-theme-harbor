@@ -69,6 +69,10 @@ The category dictionaries contain the Mini Panel community's twelve standard cat
 
 Translations apply to public rendered page data and page JSON used by NodeBB navigation. Database names, slugs, URLs and admin edit values stay unchanged. User-written posts, topic titles, database exports and unrelated API/socket consumers are not automatically translated.
 
+## Release notes
+
+The News & Releases archive uses the published `v1.3.9` Mini Panel changelog translations for historical releases. The Harbor archive supplements v1.3.8 in each non-English locale and keeps the existing v1.3.9 pilot. It matches the Mini Panel release topic title in category 1, renders only its first post, and includes the original English text in a disclosure. Other topics and replies keep their stored content. A missing translation falls back to the existing post.
+
 ## Rollback
 
 Activate **Harmony** in Admin → Appearance → Themes, rebuild and restart. If the admin page is inaccessible:
