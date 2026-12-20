@@ -1,0 +1,21 @@
+{
+  "name": "nodebb-plugin-mini-panel-releases",
+  "version": "1.0.0",
+  "description": "Publish and localize Mini Panel releases on NodeBB",
+  "license": "MIT",
+  "main": "library.js",
+  "nbbpm": {
+    "compatibility": "^4.16.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "files": [
+    "plugin.json",
+    "library.js",
+    "github.js",
+    "service.js",
+    "import-harbor.js",
+    "templates/"
+  ]
+}

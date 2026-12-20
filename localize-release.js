@@ -44,7 +44,7 @@ function renderPilot(topic, locale) {
 };
 
 module.exports = async function localizeRelease(topic, locale, parseMarkdown) {
-	if (Number(topic?.cid) !== 1 || !Array.isArray(topic.posts) || !Object.hasOwn(translations, locale)) {
+	if (topic?.releaseLocalizedByPlugin || Number(topic?.cid) !== 1 || !Array.isArray(topic.posts) || !Object.hasOwn(translations, locale)) {
 		return;
 	}
 	if (Number(topic.tid) === 33) {

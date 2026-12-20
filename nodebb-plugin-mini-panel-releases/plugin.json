@@ -1,0 +1,24 @@
+{
+  "id": "nodebb-plugin-mini-panel-releases",
+  "library": "library.js",
+  "hooks": [
+    {
+      "hook": "static:app.preload",
+      "method": "init"
+    },
+    {
+      "hook": "action:nodebb.ready",
+      "method": "start"
+    },
+    {
+      "hook": "filter:middleware.render",
+      "method": "localize",
+      "priority": 5
+    },
+    {
+      "hook": "filter:admin.header.build",
+      "method": "adminMenu"
+    }
+  ],
+  "templates": "templates"
+}
