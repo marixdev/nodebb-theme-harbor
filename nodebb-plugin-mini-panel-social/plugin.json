@@ -1,0 +1,10 @@
+{
+  "id": "nodebb-plugin-mini-panel-social",
+  "library": "library.js",
+  "hooks": [
+    { "hook": "filter:auth.init", "method": "initialize" },
+    { "hook": "filter:user.addToApprovalQueue", "method": "queueIdentity" },
+    { "hook": "filter:user.create", "method": "saveIdentity" },
+    { "hook": "action:user.create", "method": "indexIdentity" }
+  ]
+}
