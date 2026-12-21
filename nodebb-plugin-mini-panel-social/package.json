@@ -1,6 +1,6 @@
 {
   "name": "nodebb-plugin-mini-panel-social",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "main": "library.js",
   "nbbpm": {
@@ -10,6 +10,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "jose": "6.3.1",
     "openid-client": "6.8.1"
   },
   "files": [
