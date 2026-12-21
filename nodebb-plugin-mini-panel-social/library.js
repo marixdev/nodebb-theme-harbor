@@ -240,3 +240,8 @@ exports.initialize = async function (strategies) {
   }
   return strategies;
 };
+
+const usernameSetup = require('./username-setup');
+exports.prepareUsernameSetup = usernameSetup.prepare;
+exports.markSsoLogin = usernameSetup.loggedIn;
+exports.setupUsernameRoutes = usernameSetup.setup;

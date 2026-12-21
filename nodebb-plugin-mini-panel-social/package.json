@@ -1,6 +1,6 @@
 {
   "name": "nodebb-plugin-mini-panel-social",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "main": "library.js",
   "nbbpm": {
@@ -15,6 +15,8 @@
   },
   "files": [
     "library.js",
-    "plugin.json"
+    "plugin.json",
+    "username-setup.js",
+    "templates/"
   ]
 }
