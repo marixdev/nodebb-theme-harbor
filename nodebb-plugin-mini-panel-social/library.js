@@ -99,10 +99,12 @@ async function providerConfig(oidc, provider, settings) {
 function installStrategy(oidc, config, provider, callback, definition) {
   const moduleName = 'mini-panel-' + provider;
   const sessionKey = 'miniPanelSocial:' + provider;
+  const telegram = provider === 'telegram';
   passport.use(moduleName, {
     name: moduleName,
     authenticate(req, options) {
       const strategy = this;
+      let phase = 'authorize';
       (async () => {
         if (options.state) {
           const verifier = oidc.randomPKCECodeVerifier();
@@ -111,28 +113,28 @@ function installStrategy(oidc, config, provider, callback, definition) {
             scope: definition.scope,
             state: options.state,
           };
-          if (provider === 'telegram') {
-            params.nonce = oidc.randomNonce();
+          if (telegram) {
             params.code_challenge = await oidc.calculatePKCECodeChallenge(verifier);
             params.code_challenge_method = 'S256';
           }
-          req.session[sessionKey] = { state: params.state, nonce: params.nonce, verifier, time: Date.now() };
+          req.session[sessionKey] = { state: params.state, verifier, time: Date.now() };
           return strategy.redirect(oidc.buildAuthorizationUrl(config, params).href);
         }
 
+        phase = 'callback-session';
         const expected = req.session[sessionKey];
         delete req.session[sessionKey];
-        if (!expected || Date.now() - expected.time > 600000) return strategy.fail();
+        if (!expected || Date.now() - expected.time > 600000) throw Error('Expired authorization session');
         const url = new URL(callback);
         url.search = new URL(req.originalUrl, callback).search;
+        phase = 'exchange-and-verify';
         const tokens = await oidc.authorizationCodeGrant(config, url, {
           expectedState: expected.state,
-          ...(provider === 'telegram' ? {
-            pkceCodeVerifier: expected.verifier, expectedNonce: expected.nonce, idTokenExpected: true,
-          } : {}),
-        });
+          ...(telegram ? { pkceCodeVerifier: expected.verifier, idTokenExpected: true } : {}),
+        }, telegram ? { client_id: config.clientMetadata().client_id } : undefined);
+        phase = 'provider-identity';
         let subject;
-        if (provider === 'telegram') {
+        if (telegram) {
           subject = tokens.claims()?.sub;
         } else {
           const profile = await oidc.fetchProtectedResource(config, tokens.access_token,
@@ -140,13 +142,18 @@ function installStrategy(oidc, config, provider, callback, definition) {
           if (!profile.ok) return strategy.fail();
           subject = (await profile.json()).id;
         }
+        phase = 'forum-account';
         await meta.blacklist.test(req.ip);
         const { uid, queued, message } = await accountFor(req, provider, subject);
         if (queued) return strategy.fail({ message });
-        if (!uid) return strategy.fail();
+        if (!uid) throw Error('Forum account unavailable');
         return strategy.success({ uid });
-      })().catch(() => {
-        logger.warn('[mini-panel-social] ' + definition.name + ' authentication failed');
+      })().catch(err => {
+        const allowed = ['invalid_client', 'invalid_grant', 'invalid_request', 'access_denied',
+          'OAUTH_INVALID_RESPONSE', 'OAUTH_INVALID_REQUEST', 'OAUTH_JWT_CLAIM_COMPARISON_FAILED',
+          'OAUTH_JWT_TIMESTAMP_CHECK_FAILED', 'OAUTH_KEY_SELECTION_FAILED', 'OAUTH_UNSUPPORTED_OPERATION'];
+        const code = [err?.error, err?.code].find(value => allowed.includes(value));
+        logger.warn('[mini-panel-social] ' + definition.name + ' failed at ' + phase + (code ? ' (' + code + ')' : ''));
         strategy.fail();
       });
     },

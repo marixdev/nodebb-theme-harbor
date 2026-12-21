@@ -1,10 +1,19 @@
 {
   "name": "nodebb-plugin-mini-panel-social",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "main": "library.js",
-  "nbbpm": { "compatibility": "^4.16.0" },
-  "engines": { "node": ">=22" },
-  "dependencies": { "openid-client": "6.8.1" },
-  "files": ["library.js", "plugin.json"]
+  "nbbpm": {
+    "compatibility": "^4.16.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "openid-client": "6.8.1"
+  },
+  "files": [
+    "library.js",
+    "plugin.json"
+  ]
 }
