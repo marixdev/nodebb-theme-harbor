@@ -5,6 +5,9 @@ const nconf = root('nconf');
 const passport = root('passport');
 const user = root('./src/user');
 const meta = root('./src/meta');
+const privileges = root('./src/privileges');
+const routes = root('./src/routes/helpers');
+const { generateToken } = root('./src/middleware/csrf');
 const db = root('./src/database');
 const logger = root('winston');
 const { createHmac, randomBytes, timingSafeEqual } = require('node:crypto');
@@ -238,10 +241,50 @@ exports.initialize = async function (strategies) {
       logger.warn('[mini-panel-social] Could not configure ' + definition.name);
     }
   }
-  return strategies;
+  return usernameSetup.prepare(strategies);
 };
 
 const usernameSetup = require('./username-setup');
-exports.prepareUsernameSetup = usernameSetup.prepare;
-exports.markSsoLogin = usernameSetup.loggedIn;
-exports.setupUsernameRoutes = usernameSetup.setup;
+exports.markSsoLogin = usernameSetup.validated;
+exports.listAssociations = async function (data) {
+  const identity = identityFrom({ miniPanelSocialIdentity: await user.getUserField(data.uid, 'miniPanelSocialIdentity') });
+  if (identity && Number(await db.getObjectField(identityKey(identity.provider), identity.subject)) === Number(data.uid)) {
+    data.associations.push({
+      associated: true, url: '#', name: providers[identity.provider].name,
+      icon: 'fa-brands fa-' + identity.provider,
+      deauthUrl: nconf.get('url').replace(/\/$/, '') + '/deauth/mini-panel-social',
+    });
+  }
+  return data;
+};
+
+exports.setupUsernameRoutes = async function (params) {
+  await usernameSetup.setup(params);
+  const { router, middleware } = params;
+  const route = '/deauth/mini-panel-social';
+  const base = nconf.get('relative_path') || '';
+  async function canUnlink(uid) {
+    return await user.hasPassword(uid) && await privileges.global.can('local:login', uid);
+  }
+  routes.setupPageRoute(router, route, [middleware.ensureLoggedIn], async (req, res) => {
+    const identity = identityFrom({ miniPanelSocialIdentity: await user.getUserField(req.uid, 'miniPanelSocialIdentity') });
+    if (!identity) return res.redirect(base + '/me/edit');
+    return res.render('mini-panel-social-deauth', {
+      title: 'Disconnect sign-in provider', provider: providers[identity.provider].name,
+      canUnlink: await canUnlink(req.uid), csrf: generateToken(req), action: base + route,
+    });
+  });
+  router.post(route, middleware.ensureLoggedIn, middleware.applyCSRF, middleware.requirePasswordAuth,
+    routes.tryRoute(async (req, res) => {
+      const uid = Number(req.uid);
+      if (!await canUnlink(uid)) return res.sendStatus(403);
+      const identity = identityFrom({ miniPanelSocialIdentity: await user.getUserField(uid, 'miniPanelSocialIdentity') });
+      if (identity) {
+        if (Number(await db.getObjectField(identityKey(identity.provider), identity.subject)) === uid) {
+          await db.deleteObjectField(identityKey(identity.provider), identity.subject);
+        }
+        await user.setUserField(uid, 'miniPanelSocialIdentity', '');
+      }
+      return res.redirect(303, base + '/me/edit');
+    }));
+};

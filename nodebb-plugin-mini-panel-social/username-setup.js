@@ -9,7 +9,7 @@ const { generateToken } = root('./src/middleware/csrf');
 const { redirect } = root('./src/controllers/helpers');
 
 const route = '/sso-username';
-const sessionKey = 'miniPanelSsoUsername';
+const pendingKey = 'miniPanelSsoUsernamePending';
 const doneKey = 'miniPanelSsoUsernameCompleted';
 const destinations = new Map();
 const base = () => nconf.get('relative_path') || '';
@@ -19,30 +19,27 @@ exports.prepare = async function (strategies) {
   destinations.clear();
   for (const strategy of strategies) {
     if (typeof strategy.callbackURL !== 'string' || !/^\/(?!\/)/.test(strategy.callbackURL)) continue;
-    const path = base() + strategy.callbackURL;
-    destinations.set(path, strategy.successUrl || '/');
+    destinations.set(strategy.name, strategy.successUrl || '/');
     strategy.successUrl = route;
   }
   return strategies;
 };
 
-exports.loggedIn = function ({ req, uid }) {
-  const callback = req.originalUrl?.split('?')[0];
-  if (req.session && destinations.has(callback)) {
-    req.session[sessionKey] = { uid: Number(uid), callback, expires: Date.now() + 15 * 60 * 1000 };
+exports.validated = async function ({ user: account, strategy }) {
+  const uid = Number(account?.uid);
+  if (uid > 0 && destinations.has(strategy?.name) && !Number(await user.getUserField(uid, doneKey))) {
+    await user.setUserField(uid, pendingKey, strategy.name);
   }
 };
 
-function eligible(req) {
-  const claim = req.session?.[sessionKey];
-  return req.loggedIn && req.uid > 0 && claim?.uid === Number(req.uid) &&
-    claim.expires > Date.now() && destinations.has(claim.callback);
+async function pending(req) {
+  if (!req.loggedIn || !(req.uid > 0)) return null;
+  const record = await user.getUserFields(req.uid, [pendingKey, doneKey]);
+  return !Number(record[doneKey]) && destinations.has(record[pendingKey]) ? record[pendingKey] : null;
 }
 
-function finish(req, res) {
-  const next = destinations.get(req.session?.[sessionKey]?.callback) || '/';
-  if (req.session) delete req.session[sessionKey];
-  return redirect(res, next);
+function finish(res, provider) {
+  return redirect(res, destinations.get(provider) || '/');
 }
 
 async function render(req, res, error = '') {
@@ -65,19 +62,18 @@ const expectedErrors = new Set([
 
 exports.setup = async function ({ router, middleware }) {
   routes.setupPageRoute(router, route, [middleware.ensureLoggedIn], async (req, res) => {
-    if (!eligible(req) || meta.config['username:disableEdit'] || Number(await user.getUserField(req.uid, doneKey))) {
-      return finish(req, res);
-    }
+    if (!await pending(req)) return finish(res);
     return render(req, res);
   });
 
   router.post(route, middleware.ensureLoggedIn, middleware.applyCSRF, middleware.buildHeader,
     routes.tryRoute(async (req, res) => {
-      if (!eligible(req)) return res.sendStatus(403);
+      const provider = await pending(req);
+      if (!provider) return finish(res);
 
       // Serialize the one-time updates so duplicate submits cannot rename twice.
       const update = pendingUpdates.then(async () => {
-        if (!eligible(req) || meta.config['username:disableEdit'] || Number(await user.getUserField(req.uid, doneKey))) return;
+        if (!await pending(req)) return;
         if (req.body?.choice !== 'keep') {
           const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
           if (!username) throw Error('[[error:invalid-username]]');
@@ -91,6 +87,6 @@ exports.setup = async function ({ router, middleware }) {
       } catch (err) {
         return render(req, res, expectedErrors.has(err.message) ? err.message : 'Unable to save the username. Please try another name.');
       }
-      return finish(req, res);
+      return finish(res, provider);
     }));
 };

@@ -4,7 +4,8 @@
   "hooks": [
     {
       "hook": "filter:auth.init",
-      "method": "initialize"
+      "method": "initialize",
+      "priority": 1000
     },
     {
       "hook": "filter:user.addToApprovalQueue",
@@ -19,18 +20,17 @@
       "method": "indexIdentity"
     },
     {
-      "hook": "filter:auth.init",
-      "method": "prepareUsernameSetup",
-      "priority": 1000
-    },
-    {
-      "hook": "action:user.loggedIn",
+      "hook": "static:auth.validate",
       "method": "markSsoLogin",
-      "priority": 1
+      "priority": 1000
     },
     {
       "hook": "static:app.load",
       "method": "setupUsernameRoutes"
+    },
+    {
+      "hook": "filter:auth.list",
+      "method": "listAssociations"
     }
   ],
   "templates": "templates"
