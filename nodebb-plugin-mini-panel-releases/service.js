@@ -28,7 +28,8 @@ function makeService({ github, store, topics, categoryId, publishAfter }) {
 
       let topic = await topics.find(categoryId, 'Mini Panel ' + tag);
       if (!topic && existingOnly) throw new Error('No existing forum topic for ' + tag);
-      const data = await github.translations(tag, ref);
+      // A refresh deliberately reads the current main branch, not the immutable release tag.
+      const data = await github.translations(tag, ref || (refresh ? 'main' : tag));
       if (refresh && !Object.keys(data.translations).length) {
         throw new Error('The selected source has no translations for ' + tag);
       }
@@ -40,7 +41,7 @@ function makeService({ github, store, topics, categoryId, publishAfter }) {
           '**Released on ' + release.published_at.slice(0, 10) + ' (UTC)**\n\n' + body +
           '\n\n[Release on GitHub](' + url + ') · `mpn update -apply`');
       }
-      const record = { tag, tid: Number(topic.tid), pid: Number(topic.mainPid), sha: data.sha, translations: data.translations };
+      const record = { tag, tid: Number(topic.tid), pid: Number(topic.mainPid), sha: data.sha, translations: refresh ? { ...saved?.translations, ...data.translations } : data.translations };
       if (![record.tid, record.pid].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error('Invalid release topic');
       await store.save(record);
       return record;

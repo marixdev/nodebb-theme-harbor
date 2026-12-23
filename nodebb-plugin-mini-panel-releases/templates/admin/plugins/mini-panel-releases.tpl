@@ -1,7 +1,7 @@
 <div class="row">
   <div class="col-lg-8">
     <h1 class="h3">Mini Panel Releases</h1>
-    {{{ if refreshed }}}<div class="alert alert-success" role="status">The translations were synchronized.</div>{{{ end }}}
+    {{{ if refreshed }}}<div class="alert alert-success" role="status">The translations for {refreshedTag} were synchronized.</div>{{{ end }}}
     <section class="mb-4">
       <h2 class="h5">GitHub webhook</h2>
       <p>Payload URL <code>{webhookUrl}</code></p>
@@ -23,18 +23,23 @@
       {{{ end }}}
     </section>
     <h2 class="h5">Changelog translations</h2>
-    <p>Refresh the translated changelog for an existing topic from a commit in the Mini Panel repository.</p>
+    <p>Select a published release to refresh its translations from the latest Mini Panel changelog on GitHub. The English post and replies are unchanged.</p>
+    {{{ if refreshFailed }}}<div class="alert alert-danger" role="alert">Synchronization failed. The previous translations are retained. Check the release and try again, or check the NodeBB logs.</div>{{{ end }}}
+    {{{ if releaseTags.length }}}
     <form method="post" action="{refreshUrl}">
       <input type="hidden" name="_csrf" value="{csrf}">
       <div class="mb-3">
-        <label for="release-tag" class="form-label">Release tag</label>
-        <input id="release-tag" name="tag" class="form-control" placeholder="v1.4.0" pattern="v[0-9]+\.[0-9]+\.[0-9]+" required>
-      </div>
-      <div class="mb-3">
-        <label for="source-commit" class="form-label">Source commit SHA</label>
-        <input id="source-commit" name="commit" class="form-control font-monospace" pattern="[a-f0-9]{40}" minlength="40" maxlength="40" required>
+        <label for="release-tag" class="form-label">Release version</label>
+        <select id="release-tag" name="tag" class="form-select" required>
+          {{{ each releaseTags }}}
+          <option value="{releaseTags.tag}">{releaseTags.tag}</option>
+          {{{ end }}}
+        </select>
       </div>
       <button type="submit" class="btn btn-primary">Sync translations</button>
     </form>
+    {{{ else }}}
+    <p class="text-muted">No linked release topics yet. Published releases will appear here after synchronization.</p>
+    {{{ end }}}
   </div>
 </div>

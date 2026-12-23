@@ -33,6 +33,14 @@ const store = {
     const value = await db.getObjectField(key(tid), 'json');
     return value ? JSON.parse(value) : null;
   },
+  async tags() {
+    const index = await db.getObject(indexKey) || {};
+    return Object.keys(index).filter(tag => tagPattern.test(tag)).sort((a, b) => {
+      const av = a.slice(1).split('.').map(Number);
+      const bv = b.slice(1).split('.').map(Number);
+      return bv[0] - av[0] || bv[1] - av[1] || bv[2] - av[2];
+    });
+  },
   async byTag(tag) {
     const tid = await db.getObjectField(indexKey, tag);
     return tid ? this.byTopic(tid) : null;
@@ -124,15 +132,17 @@ exports.init = async function ({ app, middleware }) {
 
   routeHelpers.setupApiRoute(app, 'post', base + '/api/v3/plugins/mini-panel-releases/sync', [], async (req, res) => {
     if (!/^Bearer\s+\S+$/i.test(req.get('Authorization') || '') || !req.uid) return res.sendStatus(401);
-    const { tag, commit } = req.body || {};
-    if (commit !== undefined) {
+    const { tag, commit, refresh } = req.body || {};
+    if (refresh !== undefined && typeof refresh !== 'boolean') return res.sendStatus(400);
+    const isRefresh = refresh === true || commit !== undefined;
+    if (isRefresh) {
       if (!await user.isAdministrator(req.uid)) return res.sendStatus(403);
     } else if (Number(req.uid) !== authorUid && !await user.isAdministrator(req.uid)) {
       return res.sendStatus(403);
     }
     try {
-      const record = await service.sync(tag, { ref: commit, refresh: Boolean(commit), existingOnly: Boolean(commit) });
-      return res.json({ tid: record.tid, tag: record.tag });
+      const record = await service.sync(tag, { ref: commit, refresh: isRefresh, existingOnly: isRefresh });
+      return res.json({ tid: record.tid, tag: record.tag, languages: Object.keys(record.translations).length });
     } catch (err) {
       winston.warn('[' + prefix + '] Requested sync failed: ' + err.message);
       return res.sendStatus(503);
@@ -153,7 +163,9 @@ exports.adminRoutes = async function ({ router, middleware }) {
       generateUrl: base + adminPath + '/webhook-key',
       webhookUrl: String(nconf.get('url')).replace(/\/$/, '') + webhookPath,
       webhookConfigured: Boolean(await webhookSecret()),
+      releaseTags: (await store.tags()).map(tag => ({ tag })),
       refreshed: req.query.refreshed === '1',
+      refreshedTag: tagPattern.test(req.query.tag || '') ? req.query.tag : '',
       ...extra,
     });
   }
@@ -175,14 +187,16 @@ exports.adminRoutes = async function ({ router, middleware }) {
         generatingKey = false;
       }
     }));
-  router.post(adminPath + '/refresh', middleware.applyCSRF, routeHelpers.tryRoute(async (req, res) => {
+  router.post(adminPath + '/refresh', middleware.applyCSRF, middleware.admin.buildHeader,
+    middleware.admin.isAdminPage, routeHelpers.tryRoute(async (req, res) => {
     if (!await authenticate(req)) return res.sendStatus(403);
     try {
-      await service.sync(req.body?.tag, { ref: req.body?.commit, refresh: true, existingOnly: true });
-      return res.redirect(303, base + adminPath + '?refreshed=1');
+      const record = await service.sync(req.body?.tag, { refresh: true, existingOnly: true });
+      return res.redirect(303, base + adminPath + '?refreshed=1&tag=' + encodeURIComponent(record.tag));
     } catch (err) {
       winston.warn('[' + prefix + '] Translation refresh failed: ' + err.message);
-      return res.status(400).send('Translation refresh failed. Check the tag, commit and NodeBB logs.');
+      res.status(400);
+      return render(req, res, { refreshFailed: true });
     }
   }));
 };

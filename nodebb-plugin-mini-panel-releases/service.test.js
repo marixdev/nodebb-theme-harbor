@@ -71,3 +71,32 @@ test('drafts and prereleases cannot be published', async () => {
   await assert.rejects(service.sync('v1.4.0'), /published stable/);
   assert.equal(posts.size, 0);
 });
+
+
+test('refresh reads main automatically, preserves missing locales and keeps the existing topic', async () => {
+  const { service, posts, records, github } = fixture();
+  await service.sync('v1.4.0');
+  const original = posts.get('Mini Panel v1.4.0');
+  const previous = records.get('v1.4.0');
+  github.translations = async (tag, ref) => {
+    assert.equal(tag, 'v1.4.0');
+    assert.equal(ref, 'main');
+    return { sha: 'b'.repeat(40), translations: { de: 'Neue Hinweise' } };
+  };
+  const result = await service.sync('v1.4.0', { refresh: true, existingOnly: true });
+  assert.equal(result.sha, 'b'.repeat(40));
+  assert.deepEqual(result.translations, { vi: 'Ghi chú', de: 'Neue Hinweise' });
+  assert.equal(result.tid, previous.tid);
+  assert.equal(result.pid, previous.pid);
+  assert.equal(posts.get('Mini Panel v1.4.0'), original);
+  assert.equal(posts.size, 1);
+});
+
+test('normal publication remains pinned to its release tag', async () => {
+  const { service, github } = fixture();
+  github.translations = async (tag, ref) => {
+    assert.equal(ref, tag);
+    return { sha: 'a'.repeat(40), translations: { vi: 'Ghi chú' } };
+  };
+  await service.sync('v1.4.0');
+});
