@@ -306,11 +306,48 @@ nav.sidebar {
 	}
 }
 
+.mp-hero-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .55rem .85rem;
+	margin-bottom: 1rem;
+}
+
+.mp-version-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: .4rem;
+	padding: .2rem .6rem;
+	border: 1px solid var(--mp-line);
+	border-radius: 999px;
+	background: var(--mp-card);
+	color: var(--mp-brand);
+	font-family: $font-family-secondary;
+	font-size: .78rem;
+	font-weight: 600;
+	line-height: 1.4;
+	text-decoration: none;
+
+	&:hover, &:focus-visible {
+		border-color: var(--mp-brand);
+		color: var(--mp-brand);
+	}
+	.fa { font-size: .65rem; }
+}
+
+.mp-version-dot {
+	width: .42rem;
+	height: .42rem;
+	border-radius: 50%;
+	background: currentColor;
+}
+
 .mp-eyebrow {
 	display: inline-flex;
 	align-items: center;
 	gap: .5rem;
-	margin-bottom: 1rem;
+	margin-bottom: 0;
 	color: var(--mp-brand);
 	font-family: $font-family-secondary;
 	font-size: .78rem;

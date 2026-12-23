@@ -1,6 +1,11 @@
 <section class="mp-hero" aria-labelledby="mp-hero-title">
 	<div class="mp-hero-copy">
-		<span class="mp-eyebrow"><span class="mp-pulse" aria-hidden="true"></span>{{tx("mpanel:eyebrow")}}</span>
+		<div class="mp-hero-meta">
+			<span class="mp-eyebrow"><span class="mp-pulse" aria-hidden="true"></span>{{tx("mpanel:eyebrow")}}</span>
+			{{{ if mpLatestRelease }}}
+			<a class="mp-version-badge" href="https://github.com/marixdev/mini-panel/releases/tag/{mpLatestRelease}" target="_blank" rel="noopener noreferrer"><span class="mp-version-dot" aria-hidden="true"></span>{mpLatestRelease}<i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+			{{{ end }}}
+		</div>
 		<h2 id="mp-hero-title" class="mp-hero-title text-balance">{{tx("mpanel:hero.title")}}</h2>
 		<p class="mp-hero-lead text-pretty">{{tx("mpanel:hero.lead")}}</p>
 		<div class="mp-hero-actions">

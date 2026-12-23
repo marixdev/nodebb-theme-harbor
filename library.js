@@ -21,6 +21,7 @@ theme.applyLanguageCookie = async function (data) {
 
 // Translate presentation data per request; keep database names and URLs unchanged.
 const localizeRelease = require('./localize-release');
+const latestRelease = require('./latest-release').makeLatestRelease();
 const { hooks } = require.main.require('./src/plugins');
 const categoryNames = require('./category-translations.json');
 const categoryDescriptions = require('./category-descriptions.json');
@@ -57,6 +58,9 @@ theme.localizeCategories = async function (data) {
   return copy;
  }
  data.templateData = localize(data.templateData);
+ if (Array.isArray(data.templateData.categories)) {
+  data.templateData.mpLatestRelease = await latestRelease();
+ }
  if (typeof data.templateData.title === 'string') data.templateData.title = translateName(data.templateData.title);
  await localizeRelease(data.templateData, locale, markdown => hooks.fire('filter:parse.raw', markdown));
  return data;

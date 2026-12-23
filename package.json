@@ -28,6 +28,7 @@
   "files": [
     "library.js",
     "localize-release.js",
+    "latest-release.js",
     "release-translations/",
     "plugin.json",
     "theme.json",
