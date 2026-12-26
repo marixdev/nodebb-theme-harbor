@@ -75,14 +75,13 @@
 
 	$(document).on('click', '[data-mp-lang]', async function () {
 		const lang = this.getAttribute('data-mp-lang');
-		if (lang === currentLang()) {
-			return;
-		}
 		const secure = location.protocol === 'https:' ? '; Secure' : '';
 		const path = (window.config && config.relative_path) || '';
 		document.cookie = `${COOKIE}=${lang}; Path=${path || '/'}; Max-Age=31536000; SameSite=Lax${secure}`;
 		await saveForMember(lang);
-		location.reload();
+		const url = new URL(location.href);
+		url.searchParams.set('lang', lang);
+		location.assign(url.href);
 	});
 
 	$(window).on('action:ajaxify.end', syncLang);

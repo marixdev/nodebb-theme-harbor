@@ -34,4 +34,37 @@ function makeLatestRelease({ fetcher = fetch, now = Date.now } = {}) {
   };
 }
 
-module.exports = { makeLatestRelease };
+// Use the very same public count as the landing page. No credentials or invented fallback.
+function makeInstallCount({ fetcher = fetch, now = Date.now } = {}) {
+  let current = null;
+  let verifiedAt = 0;
+  let nextCheck = 0;
+  let pending;
+  const valid = () => now() - verifiedAt < 10 * 60 * 1000 ? current : null;
+  return async function installCount() {
+    if (now() < nextCheck) return valid();
+    if (!pending) {
+      pending = (async () => {
+        try {
+          const response = await fetcher('https://mpanel.biz/api/installations/count', {
+            headers: { Accept: 'application/json', 'User-Agent': 'nodebb-theme-harbor' },
+            signal: AbortSignal.timeout(2500),
+            redirect: 'error',
+          });
+          if (!response.ok) throw new Error('Statistics unavailable');
+          const { count } = await response.json();
+          if (!Number.isSafeInteger(count) || count < 0) throw new Error('Invalid installation count');
+          current = count;
+          verifiedAt = now();
+          nextCheck = now() + 60 * 1000;
+        } catch {
+          nextCheck = now() + 30 * 1000;
+        }
+        return valid();
+      })().finally(() => { pending = undefined; });
+    }
+    return pending;
+  };
+}
+
+module.exports = { makeLatestRelease, makeInstallCount };

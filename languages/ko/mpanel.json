@@ -33,5 +33,6 @@
   "empty-chat": "아직 메시지가 없습니다.",
   "empty-posts": "아직 게시물이 없습니다.",
   "open-chat": "채팅 열기",
-  "send-chat": "보내기"
+  "send-chat": "보내기",
+  "hero.installs": "기록된 설치 수:"
 }

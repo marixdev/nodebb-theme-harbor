@@ -336,6 +336,18 @@ nav.sidebar {
 	.fa { font-size: .65rem; }
 }
 
+.mp-install-count {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .35rem;
+	color: var(--mp-muted);
+	font-size: .8rem;
+	text-decoration: none;
+	strong { color: var(--mp-heading); font-variant-numeric: tabular-nums; }
+	&:hover, &:focus-visible { color: var(--mp-brand); text-decoration: underline; }
+}
+
 .mp-version-dot {
 	width: .42rem;
 	height: .42rem;

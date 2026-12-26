@@ -33,5 +33,6 @@
   "empty-chat": "ยังไม่มีข้อความ",
   "empty-posts": "ยังไม่มีโพสต์",
   "open-chat": "เปิดแชต",
-  "send-chat": "ส่ง"
+  "send-chat": "ส่ง",
+  "hero.installs": "จำนวนการติดตั้งที่บันทึกไว้:"
 }

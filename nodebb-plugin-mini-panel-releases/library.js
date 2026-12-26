@@ -235,15 +235,16 @@ exports.start = async function () {
 exports.localize = async function (data) {
   const topic = data.templateData;
   if (!configured || Number(topic?.cid) !== categoryId || !Array.isArray(topic.posts) || !topic.tid) return data;
-  const lang = data.req.query.lang || data.res.locals.config?.userLang;
+  const lang = data.req.query.lang || data.res.locals.config?.userLang || 'en-GB';
   const code = typeof lang === 'string' && lang.toLowerCase().split('-')[0];
-  const locale = Object.keys(languages).find(name => name.toLowerCase().split('-')[0] === code);
-  if (!locale) return data;
+  const locale = Object.keys(languages).find(name => name.toLowerCase() === String(lang).toLowerCase()) ||
+    Object.keys(languages).find(name => name.toLowerCase().split('-')[0] === code);
   const record = await store.byTopic(topic.tid);
   if (!record) return data;
-  // An imported/published topic belongs to this plugin even if this locale falls back to English.
-  topic.releaseLocalizedByPlugin = true;
-  const post = topic.posts.find(p => Number(p.pid) === record.pid);
+  // Never mutate a potentially cached NodeBB post or topic in another request.
+  data.templateData = { ...topic, releaseLocalizedByPlugin: true, posts: topic.posts.map(post => ({ ...post })) };
+  if (!locale) return data;
+  const post = data.templateData.posts.find(p => Number(p.pid) === record.pid);
   const markdown = record.translations[locale];
   if (!post || !markdown || typeof post.content !== 'string') return data;
   const translated = await hooks.fire('filter:parse.raw', markdown);

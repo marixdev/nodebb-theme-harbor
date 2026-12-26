@@ -5,23 +5,46 @@
 const harmony = require.main.require('nodebb-theme-harmony/library');
 
 const LANG_COOKIE = 'mp-lang';
+const nconf = require.main.require('nconf');
 
 const theme = Object.create(harmony);
 
 // Lets guests and members pick a language from the header switcher.
 // NodeBB validates req.query.lang against installed languages right after this hook.
+function normalizeLanguage(value) {
+	if (typeof value !== 'string') return null;
+	const lang = value.toLowerCase();
+	const codes = Object.keys(categoryNames);
+	return codes.find(code => code.toLowerCase() === lang) ||
+		codes.find(code => code.toLowerCase().split('-')[0] === lang.split('-')[0]) || null;
+}
+
+// Persist explicit, supported URL choices before NodeBB builds page/API data.
 theme.applyLanguageCookie = async function (data) {
-	const { req } = data;
-	const lang = req.cookies && req.cookies[LANG_COOKIE];
-	if (!req.query.lang && Object.hasOwn(categoryNames, lang)) {
-		req.query.lang = lang;
+	const { req, res } = data;
+	const explicit = normalizeLanguage(req.query.lang);
+	const stored = normalizeLanguage(req.cookies?.[LANG_COOKIE]);
+	if (explicit) {
+		req.query.lang = explicit;
+		if (explicit !== stored && req.method === 'GET' && !/^\/(?:api\/)?admin(?:\/|$)/.test(req.path)) {
+			res.cookie(LANG_COOKIE, explicit, {
+				path: nconf.get('relative_path') || '/',
+				maxAge: 365 * 24 * 60 * 60 * 1000,
+				sameSite: 'lax',
+				secure: req.secure || String(nconf.get('url')).startsWith('https:'),
+			});
+		}
+	} else if (stored) {
+		req.query.lang = stored;
 	}
 	return data;
 };
 
 // Translate presentation data per request; keep database names and URLs unchanged.
 const localizeRelease = require('./localize-release');
-const latestRelease = require('./latest-release').makeLatestRelease();
+const { makeLatestRelease, makeInstallCount } = require('./latest-release');
+const latestRelease = makeLatestRelease();
+const installCount = makeInstallCount();
 const { hooks } = require.main.require('./src/plugins');
 const categoryNames = require('./category-translations.json');
 const categoryDescriptions = require('./category-descriptions.json');
@@ -31,8 +54,7 @@ Object.values(categoryNames).forEach(list => list.forEach((name, index) => known
 theme.localizeCategories = async function (data) {
  if (data.res.locals.isAdminPage) return data;
  const lang = data.req.query.lang || data.res.locals.config?.userLang || 'en-GB';
- const code = typeof lang === 'string' ? lang.toLowerCase().split('-')[0] : '';
- const locale = Object.keys(categoryNames).find((candidate) => candidate.split('-')[0] === code) || 'en-GB';
+ const locale = normalizeLanguage(lang) || 'en-GB';
  const names = categoryNames[locale];
  function translateName(value) {
   return typeof value === 'string' && knownNames.has(value) ? names[knownNames.get(value)] : value;
@@ -59,7 +81,13 @@ theme.localizeCategories = async function (data) {
  }
  data.templateData = localize(data.templateData);
  if (Array.isArray(data.templateData.categories)) {
-  data.templateData.mpLatestRelease = await latestRelease();
+  const [release, count] = await Promise.all([latestRelease(), installCount()]);
+  data.templateData.mpLatestRelease = release;
+  if (count !== null) {
+   data.templateData.mpInstallCount = new Intl.NumberFormat(locale).format(count);
+   const prefix = {'en-GB': '', 'zh-CN': '/zh', 'pt-BR': '/pt-br'}[locale] ?? '/' + locale;
+   data.templateData.mpInstallStatsUrl = 'https://mpanel.biz' + prefix + '/install/#installation-statistics';
+  }
  }
  if (typeof data.templateData.title === 'string') data.templateData.title = translateName(data.templateData.title);
  await localizeRelease(data.templateData, locale, markdown => hooks.fire('filter:parse.raw', markdown));

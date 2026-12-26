@@ -5,6 +5,9 @@
 			{{{ if mpLatestRelease }}}
 			<a class="mp-version-badge" href="https://github.com/marixdev/mini-panel/releases/tag/{mpLatestRelease}" target="_blank" rel="noopener noreferrer"><span class="mp-version-dot" aria-hidden="true"></span>{mpLatestRelease}<i class="fa fa-chevron-right" aria-hidden="true"></i></a>
 			{{{ end }}}
+			{{{ if mpInstallCount }}}
+			<a class="mp-install-count" href="{mpInstallStatsUrl}" target="_blank" rel="noopener noreferrer"><i class="fa fa-download" aria-hidden="true"></i> <span>{{tx("mpanel:hero.installs")}}</span> <strong>{mpInstallCount}</strong></a>
+			{{{ end }}}
 		</div>
 		<h2 id="mp-hero-title" class="mp-hero-title text-balance">{{tx("mpanel:hero.title")}}</h2>
 		<p class="mp-hero-lead text-pretty">{{tx("mpanel:hero.lead")}}</p>

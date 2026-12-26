@@ -33,5 +33,6 @@
   "empty-chat": "暂无消息。",
   "empty-posts": "暂无帖子。",
   "open-chat": "打开聊天",
-  "send-chat": "发送"
+  "send-chat": "发送",
+  "hero.installs": "已记录的安装次数："
 }

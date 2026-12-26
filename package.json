@@ -1,6 +1,6 @@
 {
   "name": "nodebb-theme-harbor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Harbor Community: a clean NodeBB child theme of Harmony with light/dark modes and English, Vietnamese and Simplified Chinese support.",
   "main": "library.js",
   "nbbpm": {

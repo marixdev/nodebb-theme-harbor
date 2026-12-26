@@ -33,5 +33,6 @@
   "empty-chat": "Aucun message pour le moment.",
   "empty-posts": "Aucune publication pour le moment.",
   "open-chat": "Ouvrir la discussion",
-  "send-chat": "Envoyer"
+  "send-chat": "Envoyer",
+  "hero.installs": "Installations enregistrées :"
 }
