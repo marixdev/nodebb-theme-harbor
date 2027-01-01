@@ -1,0 +1,10 @@
+{
+  "name": "nodebb-plugin-mpn-docs",
+  "version": "0.1.0",
+  "description": "Mini Panel documentation snapshot for NodeBB",
+  "license": "MIT",
+  "main": "library.js",
+  "nbbpm": { "compatibility": "^4.14.3" },
+  "scripts": { "test": "node --test", "snapshot": "node build-snapshot.mjs" },
+  "dependencies": { "marked": "18.1.3", "sanitize-html": "^2.17.0", "yaml": "^2.8.0", "github-slugger": "2.0.0" }
+}

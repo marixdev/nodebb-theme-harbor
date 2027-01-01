@@ -1,0 +1,18 @@
+{
+  "id": "nodebb-plugin-mpn-docs",
+  "library": "library.js",
+  "hooks": [
+    {
+      "hook": "static:app.load",
+      "method": "init"
+    },
+    {
+      "hook": "filter:navigation.available",
+      "method": "navigation"
+    }
+  ],
+  "templates": "templates",
+  "scss": [
+    "scss/docs.scss"
+  ]
+}

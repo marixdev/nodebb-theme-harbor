@@ -1,0 +1,343 @@
+diff --git a/TECHNICAL.md b/TECHNICAL.md
+index dd4812d..f8264b2 100644
+--- a/TECHNICAL.md
++++ b/TECHNICAL.md
+@@ -81,3 +81,9 @@ CI runs three jobs: the newest NodeBB and the oldest supported one on Redis, and
+ 1. Rename `## [Unreleased]` in `CHANGELOG.md` to `## [x.y.z] - YYYY-MM-DD` and set `version` in `package.json`.
+ 2. Commit, tag `x.y.z` (no `v`), push the tag.
+ 3. `.github/workflows/release.yml` runs the tests, publishes to npm with provenance and creates the GitHub release from the changelog entry.
++
++## Mini Panel support bridge (development)
++
++Disabled unless `MPN_SUPPORT_CID` and `MPN_SUPPORT_BRIDGE_UID` are provided. Set up a dedicated staff-only ticket category, selecting it in Ticketding ACP. Give only the dedicated non-admin bridge account individual create/read/reply privileges. The bridge account is not a member of staff, has no followers, and cannot log in interactively. Only administrators and, when explicitly enabled in Ticketding, global moderators have group privileges. The category must not be federated, publicly indexed, crossposted or moved to a public category. The API re-checks native category privileges every request and fails closed. Do not enable before testing forum routes, search, mentions, notifications, federation, uploads, and staff moves against unauthorized accounts. No automated diagnostic files are accepted.
++
++Device API `/api/mpn/v1/support/tickets` (GET/POST), `/tickets/:tid` (GET), `/tickets/:tid/replies` (POST), requires `Authorization: Bearer <device credential>` from the activation service. POST new ticket `{title,content,requestId}`; reply `{content}`. Topic stores real Community owner UID and license ID, but native topic author is an isolated service account. This avoids a topic owner accidentally moving private tickets into a public category through native NodeBB routes. Device API explicitly checks UID and license for list/read/reply. Staff continue to use native Ticketding states. Users cannot see internal notes. Future work: account-facing forum support view, direct user attribution in staff UI, traffic limit and lifecycle/revocation, plus full end-to-end testing.
+diff --git a/lib/dashboard.js b/lib/dashboard.js
+index f5b2f2c..d827638 100644
+--- a/lib/dashboard.js
++++ b/lib/dashboard.js
+@@ -22,7 +22,7 @@ const SORTS = ['waiting', 'updated', 'newest'];
+ const PER_PAGE = 25;
+ const TOPIC = 'topic';
+ const isTopic = e => e.status === TOPIC;
+-const topicFields = ['tid', 'title', 'slug', 'cid', 'uid', 'postcount', 'timestamp', 'lastposttime', 'deleted', 'locked'];
++const topicFields = ['tid', 'title', 'slug', 'cid', 'uid', 'postcount', 'timestamp', 'lastposttime', 'deleted', 'locked', 'mpnOwnerUid'];
+ 
+ function parseParams(query) {
+ 	const queue = QUEUES.includes(query.queue) ? query.queue : 'all';
+@@ -111,7 +111,7 @@ async function enrich(rows, uid) {
+ 	const [assignees, noteCounts, authors, cats] = await Promise.all([
+ 		assign.getAssignees(tids),
+ 		notes.counts(tids),
+-		user.getUsersFields(rows.map(r => r.topic.uid), ['uid', 'username', 'userslug', 'picture', 'icon:text', 'icon:bgColor']),
++		user.getUsersFields(rows.map(r => Number(r.topic.mpnOwnerUid) || r.topic.uid), ['uid', 'username', 'userslug', 'picture', 'icon:text', 'icon:bgColor']),
+ 		categories.getCategoriesFields([...new Set(rows.map(r => r.topic.cid))], ['cid', 'name', 'slug', 'bgColor', 'color', 'icon']),
+ 	]);
+ 	const catMap = new Map(cats.filter(Boolean).map(c => [c.cid, c]));
+diff --git a/lib/mpn-bridge-service.js b/lib/mpn-bridge-service.js
+new file mode 100644
+index 0000000..484cb7d
+--- /dev/null
++++ b/lib/mpn-bridge-service.js
+@@ -0,0 +1,56 @@
++'use strict';
++
++// The account identity is supplied by verified Community activation, never by a request body.
++const error = (status, message) => Object.assign(new Error(message), { status });
++const idPattern = /^[a-f0-9]{64}$/;
++const tidPattern = /^[1-9][0-9]{0,14}$/;
++const checkIdentity = identity => {
++	if (!identity || !Number.isSafeInteger(identity.uid) || identity.uid <= 0 || !idPattern.test(identity.id)) throw error(401, 'Invalid device');
++};
++const text = (value, limit) => {
++	if (typeof value !== 'string' || !value.trim() || value.length > limit || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value)) throw error(400, 'Invalid support message');
++	return value.trim();
++};
++function createService(adapter) {
++	async function own(identity, tid) {
++		checkIdentity(identity);
++		if (!tidPattern.test(String(tid))) throw error(404, 'Ticket not found');
++		const ticket = await adapter.get(String(tid));
++		if (!ticket || Number(ticket.owner) !== identity.uid || ticket.license !== identity.id || !ticket.private || ticket.deleted) throw error(404, 'Ticket not found');
++		return ticket;
++	}
++	return {
++		async create(identity, input) {
++			checkIdentity(identity);
++			const title = text(input?.title, 160);
++			const content = text(input?.content, 8000);
++			if (!/^[a-f0-9]{32}$/.test(input?.requestId || '')) throw error(400, 'Invalid request ID');
++			return await adapter.create(identity, { title, content, requestId: input.requestId });
++		},
++		async list(identity, page = 0) {
++			checkIdentity(identity);
++			if (!Number.isInteger(page) || page < 0 || page > 1000) throw error(400, 'Invalid page');
++			const result = [];
++			for (const tid of await adapter.list(identity, page)) {
++				try {
++					const { title, status, locked } = await own(identity, tid);
++					result.push({ tid: String(tid), title, status, locked });
++				} catch (err) { if (err.status !== 404) throw err; }
++			}
++			return result;
++		},
++		async read(identity, tid, page = 0) {
++			if (!Number.isInteger(page) || page < 0 || page > 1000) throw error(400, 'Invalid page');
++			const { title, status, locked } = await own(identity, tid);
++			// Adapter only returns visible ordinary posts, never internal notes.
++			const posts = await adapter.posts(String(tid), page);
++			return { tid: String(tid), title, status, locked, posts };
++		},
++		async reply(identity, tid, input) {
++			const ticket = await own(identity, tid);
++			if (ticket.locked) throw error(409, 'Ticket is locked');
++			return await adapter.reply(String(tid), text(input?.content, 8000));
++		},
++	};
++}
++module.exports = { createService };
+diff --git a/lib/mpn-bridge.js b/lib/mpn-bridge.js
+new file mode 100644
+index 0000000..188e155
+--- /dev/null
++++ b/lib/mpn-bridge.js
+@@ -0,0 +1,140 @@
++'use strict';
++
++const db = nodebb.require('./src/database');
++const user = nodebb.require('./src/user');
++const groups = nodebb.require('./src/groups');
++const privileges = nodebb.require('./src/privileges');
++const topics = nodebb.require('./src/topics');
++const posts = nodebb.require('./src/posts');
++const nconf = nodebb.require('nconf');
++const settings = require('./settings');
++const tickets = require('./tickets');
++const { createService } = require('./mpn-bridge-service');
++const cid = Number(process.env.MPN_SUPPORT_CID);
++const bridgeUid = Number(process.env.MPN_SUPPORT_BRIDGE_UID);
++const prefix = 'mpn:support:';
++const error = (status, message) => Object.assign(new Error(message), { status });
++const idsOK = Number.isSafeInteger(cid) && cid > 0 && Number.isSafeInteger(bridgeUid) && bridgeUid > 0;
++const index = identity => `${prefix}owner:${identity.uid}:${identity.id}`;
++
++async function assertPrivate() {
++	if (!idsOK || !await settings.isTicketCid(cid) || !await user.exists(bridgeUid) || await user.isAdministrator(bridgeUid) || await user.bans.isBanned(bridgeUid)) throw error(503, 'Private support unavailable');
++	const conf = await settings.get();
++	const staff = new Set(['administrators']);
++	if (conf.allowGlobalMods) staff.add(groups.GLOBAL_MODERATORS);
++	// Require a staff-only category. Check every direct category privilege membership, not just a hidden category or guest badge.
++	const keys = await privileges.categories.getPrivilegeList();
++	const members = await groups.getMembersOfGroups(keys.map(key => `cid:${cid}:privileges:${key}`));
++	for (let i = 0; i < keys.length; i++) {
++		if (keys[i].startsWith('groups:')) {
++			if (members[i].some(name => !staff.has(name))) throw error(503, 'Private support category is not isolated');
++		} else if (members[i].some(uid => Number(uid) !== bridgeUid)) {
++			throw error(503, 'Private support category is not isolated');
++		}
++	}
++	const permitted = await privileges.categories.can(['topics:create', 'topics:read', 'topics:reply'], cid, bridgeUid);
++	if (!permitted.every(Boolean)) throw error(503, 'Support bridge is not configured');
++}
++const service = createService({
++	async create(identity, input) {
++		const key = `${index(identity)}:request:${input.requestId}`;
++		let prior = await db.getObjectField(key, 'tid');
++		if (prior) return { tid: String(prior) };
++		// Atomic across workers; a crash leaves the request pending instead of silently duplicating it.
++		if (await db.incrObjectField(key, 'claim') !== 1) throw error(409, 'Support request already processing');
++		const result = await topics.post({ uid: bridgeUid, cid, title: input.title, content: input.content, tags: [] });
++		const tid = result.topicData.tid;
++		await db.setObject(`topic:${tid}`, { mpnOwnerUid: identity.uid, mpnLicenseId: identity.id });
++		if (!await tickets.isTicket(tid)) await tickets.makeTicket(tid, { status: 'new', uid: bridgeUid, silent: true });
++		await db.sortedSetAdd(index(identity), Date.now(), tid);
++		await db.setObjectField(key, 'tid', tid);
++		return { tid: String(tid) };
++	},
++	async get(tid) {
++		const info = await topics.getTopicFields(tid, ['tid','cid','uid','mpnOwnerUid','mpnLicenseId','title','ticketStatus','isTicket','locked','deleted']);
++		if (!info?.tid || Number(info.isTicket) !== 1) return null;
++		return { owner: info.mpnOwnerUid, license: info.mpnLicenseId, title: info.title, status: info.ticketStatus, private: Number(info.cid) === cid && Number(info.uid) === bridgeUid, locked: Number(info.locked) === 1, deleted: Number(info.deleted) === 1 };
++	},
++	list: (identity, page) => db.getSortedSetRevRange(index(identity), page * 25, page * 25 + 24),
++	async posts(tid, page) {
++		const pids = await topics.getPids(tid);
++		const data = await posts.getPostsFields(pids.slice(page*50,page*50+50), ['pid','tid','uid','content','timestamp','deleted']);
++		return data.filter(post => post && String(post.tid)===tid && !Number(post.deleted)).map(post => ({ pid: String(post.pid), content: String(post.content || ''), timestamp: Number(post.timestamp), bySupport: Number(post.uid) !== bridgeUid }));
++	},
++	async reply(tid, content) {
++		const post = await topics.reply({ tid, uid: bridgeUid, content });
++		return { pid: String(post.pid) };
++	},
++});
++
++exports.init = async ({ app }) => {
++	if (!idsOK) return; // no endpoints until an audited private category is provisioned
++	const base = nconf.get('relative_path') || '';
++	const route = `${base}/api/mpn/v1/support`;
++	const handle = fn => async (req, res) => {
++		res.set('Cache-Control', 'no-store');
++		try {
++			if (req.method === 'POST' && !req.is('application/json')) return res.sendStatus(415);
++			const token = /^Bearer ([a-f0-9]{64})$/.exec(req.get('Authorization')||'')?.[1];
++			if (!token) return res.sendStatus(401);
++			const activation = nodebb.require('nodebb-plugin-mpn-activation');
++			const identity = await activation.authenticateDevice(token);
++			await assertPrivate();
++			return res.json(await fn(identity, req));
++		} catch (err) {
++			return res.status(err.status||503).json({ error: err.status?err.message:'Support unavailable' });
++		}
++	};
++	app.get(route + '/tickets', handle((identity, req) => service.list(identity, Number(req.query.page||0))));
++	app.post(route + '/tickets', handle((identity, req) => service.create(identity, req.body)));
++	app.get(route + '/tickets/:tid', handle((identity, req) => service.read(identity, req.params.tid, Number(req.query.page||0))));
++	app.post(route + '/tickets/:tid/replies', handle((identity, req) => service.reply(identity, req.params.tid, req.body)));
++};
++
++exports.pages = async ({ router, middleware }) => {
++	if (!idsOK) return;
++	const routeHelpers = nodebb.require('./src/routes/helpers');
++	const { generateToken } = nodebb.require('./src/middleware/csrf');
++	const base = nconf.get('relative_path') || '';
++	const activation = () => nodebb.require('nodebb-plugin-mpn-activation');
++	const sessionIdentity = async (req, server) => {
++		if (!req.loggedIn || !(Number(req.uid)>0)) throw error(401, 'Sign in required');
++		await assertPrivate();
++		return activation().accountIdentity(Number(req.uid), server);
++	};
++	async function render(req,res,extra={}) {
++		res.set('Cache-Control','no-store');
++		try {
++			const servers=await activation().accountServers(Number(req.uid));
++			const selected=typeof req.query.server==='string'?req.query.server:servers[0]?.id;
++			const out={ title:'Support Center',servers:servers.map(s=>({...s,href:`${base}/support?server=${s.id}`,selected:s.id===selected})),csrf:generateToken(req),base:base+'/support',...extra };
++			if(selected) {
++				const identity=await sessionIdentity(req,selected);
++				out.server=identity.id;
++				const page=Math.min(1000,Math.max(0,Number.parseInt(req.query.page,10)||0));
++				if(req.params.tid) {
++					out.ticket=await service.read(identity,req.params.tid,page);
++					out.action=`${base}/support/${out.ticket.tid}/reply`;
++				} else {
++					out.requestId=require('node:crypto').randomBytes(16).toString('hex');
++					out.tickets=(await service.list(identity,page)).map(t=>({...t,href:`${base}/support/${t.tid}?server=${identity.id}`}));
++					out.action=base+'/support/create';
++				}
++			}
++			return res.render('mpn-support',out);
++		}catch(err){return res.status(err.status||503).send(err.status?err.message:'Support unavailable');}
++	}
++	routeHelpers.setupPageRoute(router,'/support',[middleware.ensureLoggedIn],render);
++	routeHelpers.setupPageRoute(router,'/support/:tid',[middleware.ensureLoggedIn],render);
++	const protect=[middleware.authenticateRequest,middleware.redirectToHomeIfBanned,middleware.maintenanceMode,middleware.pluginHooks,middleware.registrationComplete,middleware.ensureLoggedIn,middleware.applyCSRF];
++	router.post('/support/create',...protect,routeHelpers.tryRoute(async(req,res)=>{
++		const identity=await sessionIdentity(req,req.body.server);
++		const result=await service.create(identity,req.body);
++		return res.redirect(303,`${base}/support/${result.tid}?server=${identity.id}`);
++	}));
++	router.post('/support/:tid/reply',...protect,routeHelpers.tryRoute(async(req,res)=>{
++		const identity=await sessionIdentity(req,req.body.server);
++		await service.reply(identity,req.params.tid,req.body);
++		return res.redirect(303,`${base}/support/${req.params.tid}?server=${identity.id}`);
++	}));
++};
+diff --git a/library.js b/library.js
+index 66b0a15..544ebaa 100644
+--- a/library.js
++++ b/library.js
+@@ -116,7 +116,8 @@ plugin.onTopicBuild = async (hookData) => {
+ 	data.ticketdingIsStaff = isStaff;
+ 	if (isStaff) {
+ 		const [assignee, [noteCount]] = await Promise.all([assign.getAssignee(data.tid), notes.counts([data.tid])]);
+-		data.ticketdingStaff = { assignee, noteCount: noteCount || 0 };
++		const mpnOwnerUid = Number(await topics.getTopicField(data.tid, 'mpnOwnerUid'));
++		data.ticketdingStaff = { assignee, noteCount: noteCount || 0, mpnOwnerUid };
+ 	}
+ 	if (!isTicketTopic(data)) {
+ 		data.ticketding = null;
+@@ -235,3 +236,6 @@ plugin.onTopicMove = safe('topic.move', automation.onTopicMove);
+ plugin.onTopicsPurge = safe('topics.purge', automation.onTopicsPurge);
+ plugin.onPostDelete = safe('post.delete', ({ post, uid }) => answer.onPostsRemoved([post], uid));
+ plugin.onPostsPurge = safe('posts.purge', ({ posts, uid }) => answer.onPostsRemoved(posts, uid));
++
++plugin.mpnBridge = require('./lib/mpn-bridge').init;
++plugin.mpnSupportPages = require('./lib/mpn-bridge').pages;
+diff --git a/plugin.json b/plugin.json
+index 54f2129..0a217e1 100644
+--- a/plugin.json
++++ b/plugin.json
+@@ -5,6 +5,8 @@
+ 	"url": "https://github.com/cloudron-io/nodebb-plugin-ticketding",
+ 	"library": "./library.js",
+ 	"hooks": [
++		{ "hook": "static:app.preload", "method": "mpnBridge" },
++		{ "hook": "static:app.load", "method": "mpnSupportPages" },
+ 		{ "hook": "static:app.load", "method": "init" },
+ 		{ "hook": "static:api.routes", "method": "addRoutes" },
+ 		{ "hook": "filter:admin.header.build", "method": "addAdminNavigation" },
+diff --git a/public/lib/main.js b/public/lib/main.js
+index dbd1160..674ea5d 100644
+--- a/public/lib/main.js
++++ b/public/lib/main.js
+@@ -139,6 +139,7 @@
+ 						<ul class="dropdown-menu">${statusItems}</ul>
+ 					</div>
+ 					${await staffButtons(staff)}
++					${staff.mpnOwnerUid > 0 ? `<span class="small">Mini Panel Community UID #${parseInt(staff.mpnOwnerUid, 10)}</span>` : ''}
+ 				</div>`;
+ 		}
+ 
+diff --git a/templates/mpn-support.tpl b/templates/mpn-support.tpl
+new file mode 100644
+index 0000000..33d497b
+--- /dev/null
++++ b/templates/mpn-support.tpl
+@@ -0,0 +1,14 @@
++<div class="container py-4">
++  <h1>Support Center</h1>
++  <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Servers">{{{ each servers }}}<a class="btn {{{ if servers.selected }}}btn-primary{{{ else }}}btn-outline-secondary{{{ end }}}" href="{servers.href}">{servers.os} · {servers.masked}</a>{{{ end }}}</nav>
++  {{{ if server }}}
++    {{{ if ticket }}}
++      <a href="{base}?server={server}">← My tickets</a><h2 class="h4 mt-3">#{ticket.tid} — {ticket.title}</h2><p>{ticket.status}</p>
++      {{{ each ticket.posts }}}<div class="card card-body mb-3"><strong>{{{ if ticket.posts.bySupport }}}Support team{{{ else }}}You{{{ end }}}</strong><div style="white-space:pre-wrap;overflow-wrap:anywhere">{ticket.posts.content}</div></div>{{{ end }}}
++      {{{ if !ticket.locked }}}<form method="post" action="{action}" class="d-flex flex-column gap-2"><input type="hidden" name="_csrf" value="{csrf}"><input type="hidden" name="server" value="{server}"><label for="mpn-reply">Reply</label><textarea class="form-control" id="mpn-reply" name="content" rows="5" maxlength="8000" required></textarea><button class="btn btn-primary align-self-start">Send</button></form>{{{ end }}}
++    {{{ else }}}
++      <section class="card card-body mb-4"><h2 class="h5">New ticket</h2><form method="post" action="{action}" class="d-flex flex-column gap-2"><input type="hidden" name="_csrf" value="{csrf}"><input type="hidden" name="server" value="{server}"><input type="hidden" name="requestId" value="{requestId}"><label for="mpn-title">Subject</label><input class="form-control" id="mpn-title" name="title" required maxlength="160"><label for="mpn-content">Describe the problem</label><textarea name="content" id="mpn-content" class="form-control" rows="5" maxlength="8000" required></textarea><small>Do not share passwords, private keys, or sensitive website data.</small><button class="btn btn-primary align-self-start">Send</button></form></section>
++      <h2 class="h5">My tickets</h2><ul class="list-group">{{{ each tickets }}}<li class="list-group-item d-flex justify-content-between gap-2"><a href="{tickets.href}">#{tickets.tid} — {tickets.title}</a><span>{tickets.status}</span></li>{{{ end }}}</ul>
++    {{{ end }}}
++  {{{ else }}}<p>Activate a server to use support.</p><a href="{config.relative_path}/activate" class="btn btn-primary">Activate Mini Panel</a>{{{ end }}}
++</div>
+diff --git a/test/mpn-bridge.test.js b/test/mpn-bridge.test.js
+new file mode 100644
+index 0000000..d4bc665
+--- /dev/null
++++ b/test/mpn-bridge.test.js
+@@ -0,0 +1,27 @@
++'use strict';
++const { test } = require('node:test');
++const assert = require('node:assert/strict');
++const { createService } = require('../lib/mpn-bridge-service');
++const a={uid:7,id:'a'.repeat(64)}, b={uid:8,id:'a'.repeat(64)}, c={uid:7,id:'b'.repeat(64)};
++function fixture() {
++	const records=new Map([['1',{ owner:7, license:a.id, title:'Private ticket', status:'new', private:true, locked:false }],['2',{owner:8,license:a.id,title:'Other ticket',private:true}],['3',{owner:7,license:a.id,title:'Moved ticket',private:false}]]);
++	let sent=[];
++	const service=createService({ get:async tid=>records.get(tid), list:async()=>['1','2','3'], posts:async()=>[{content:'Visible reply'}], create:async (identity,input)=>{sent.push({identity,input});return {tid:'4'};}, reply:async(tid,content)=>{sent.push({tid,content});return {pid:'5'};} });
++	return { service,records,sent };
++}
++test('support ownership requires account AND activation identity; moved tickets are inaccessible',async()=>{
++	const { service }=fixture();
++	assert.equal((await service.list(a)).length,1);
++	assert.equal((await service.read(a,'1')).posts[0].content,'Visible reply');
++	for(const identity of [b,c]) await assert.rejects(service.read(identity,'1'),{status:404});
++	await assert.rejects(service.read(a,'3'),{status:404});
++	await assert.rejects(service.reply(b,'1',{content:'abc'}),{status:404});
++});
++test('only explicit support fields are forwarded and locked ticket cannot be replied to',async()=>{
++	const {service,records,sent}=fixture();
++	await service.create(a,{title:'Issue',content:'Description',requestId:'f'.repeat(32),uid:999,password:'not sent',cid:123});
++	assert.deepEqual(sent[0],{identity:a,input:{title:'Issue',content:'Description',requestId:'f'.repeat(32)}});
++	await assert.rejects(service.create(a,{title:'',content:'Description'}),{status:400});
++	records.get('1').locked=true;
++	await assert.rejects(service.reply(a,'1',{content:'reply'}),{status:409});
++});

@@ -8,6 +8,7 @@
         <p class="text-secondary mb-0">{servers.masked}</p>
         <p class="font-monospace mb-0">{servers.cdKey}</p>
         <span class="badge text-bg-success align-self-start">Active</span>
+        <a href="{config.relative_path}/support?server={servers.id}">Support tickets</a>
       </div></div>
     {{{ end }}}
   </div>

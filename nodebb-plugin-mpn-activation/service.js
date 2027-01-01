@@ -80,7 +80,7 @@ function createService(store, { secret, signingKey, now = Date.now }) {
     if (!uidOK(uid)) throw err(401, 'Sign in required');
     const ids = await store.members(`user:${uid}`);
     const records = await Promise.all(ids.map(id => store.get(`license:${id}`)));
-    return records.filter(r => r && Number(r.uid) === uid).map(({ cdKey, masked, os, created }) => ({ cdKey, masked, os, created }));
+    return records.filter(r => r && Number(r.uid) === uid).map(({ id, cdKey, masked, os, created }) => ({ id, cdKey, masked, os, created }));
   }
   async function authenticate(token) {
     if (!hex(token, 64)) throw err(401, 'Invalid device credential');
@@ -90,6 +90,12 @@ function createService(store, { secret, signingKey, now = Date.now }) {
     if (!license || Number(license.uid) !== Number(device.uid)) throw err(401, 'Invalid device credential');
     return { uid: Number(device.uid), id: device.id };
   }
-  return { begin, preview, approve, poll, servers, authenticate };
+  async function accountIdentity(uid, id) {
+    if (!uidOK(uid) || !hex(id, 64)) throw err(401, 'Invalid account');
+    const license = await store.get(`license:${id}`);
+    if (!license || Number(license.uid) !== uid) throw err(404, 'Server not found');
+    return { uid, id };
+  }
+  return { begin, preview, approve, poll, servers, authenticate, accountIdentity };
 }
 module.exports = { createService, ipInfo, TTL };

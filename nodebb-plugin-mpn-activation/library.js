@@ -82,3 +82,13 @@ exports.authenticateDevice = async token => {
   if (await user.bans.isBanned(identity.uid) || !await user.exists(identity.uid)) throw Object.assign(new Error('Invalid account'), { status: 401 });
   return identity;
 };
+
+exports.accountIdentity = async (uid, id) => {
+  if (!configured()) throw Object.assign(new Error('Activation unavailable'), { status: 503 });
+  if (await user.bans.isBanned(uid) || !await user.exists(uid)) throw Object.assign(new Error('Invalid account'), { status: 401 });
+  return configured().accountIdentity(Number(uid), id);
+};
+exports.accountServers = async uid => {
+  if (!configured()) throw Object.assign(new Error('Activation unavailable'), { status: 503 });
+  return configured().servers(Number(uid));
+};
