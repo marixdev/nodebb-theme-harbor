@@ -6,7 +6,7 @@ const path = require('node:path');
 test('all translations describe the supported resource profiles and avoid claiming optional services are preinstalled', () => {
  const root = path.join(__dirname, '../languages');
  const dirs = fs.readdirSync(root).filter(dir => fs.existsSync(path.join(root, dir, 'mpanel.json')));
- assert.equal(dirs.length,14);
+ assert.equal(dirs.length,15);
  for (const dir of dirs) {
   const copy = JSON.parse(fs.readFileSync(path.join(root,dir,'mpanel.json'),'utf8'));
   assert.match(copy['hero.lead'], /256 (MiB|Mio|МиБ)/, dir);
