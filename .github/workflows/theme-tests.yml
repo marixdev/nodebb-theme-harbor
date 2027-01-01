@@ -11,3 +11,5 @@ jobs:
         with:
           node-version: 24
       - run: node --test test/*.test.js
+
+      - run: npm test --prefix nodebb-plugin-mini-panel-releases

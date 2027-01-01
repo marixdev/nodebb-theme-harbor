@@ -19,7 +19,12 @@ function makeService({ github, store, topics, categoryId, publishAfter }) {
     if (!tagPattern.test(tag || '') || (ref && !shaPattern.test(ref))) throw new Error('Invalid tag or commit SHA');
     return serial(async () => {
       const saved = await store.byTag(tag);
-      if (saved && !refresh) return saved;
+      // A withdrawn release can be republished after its old topic is deleted.
+      // Explicit sync recovers only that release; polling still skips intentionally deleted topics.
+      if (saved && !refresh) {
+        const live = await topics.find(categoryId, 'Mini Panel ' + tag);
+        if (live && Number(live.tid) === Number(saved.tid)) return saved;
+      }
       const release = await github.release(tag);
       if (!stable(release) || release.tag_name !== tag) throw new Error('Expected a published stable Mini Panel release');
       if (!existingOnly && !saved && Date.parse(release.published_at) < publishAfter) {

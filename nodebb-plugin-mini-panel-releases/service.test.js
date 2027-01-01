@@ -100,3 +100,24 @@ test('normal publication remains pinned to its release tag', async () => {
   };
   await service.sync('v1.4.0');
 });
+
+
+test('explicit sync recreates a deleted release topic from the new published release', async () => {
+  const { service, posts, topics, release, records, github } = fixture();
+  await service.sync('v1.4.0');
+  posts.delete('Mini Panel v1.4.0');
+  release.body = 'Corrected release';
+  github.translations = async () => ({ sha: 'b'.repeat(40), translations: { vi: 'Bản đã sửa' } });
+  topics.create = async (_, title, content) => {
+    const topic = { tid: 60, mainPid: 61, content };
+    posts.set(title, topic);
+    return topic;
+  };
+  const record = await service.sync('v1.4.0');
+  assert.equal(record.tid, 60);
+  assert.equal(records.get('v1.4.0').pid, 61);
+  assert.match(posts.get('Mini Panel v1.4.0').content, /Corrected release/);
+  assert.equal(record.translations.vi, 'Bản đã sửa');
+  assert.deepEqual(await service.sync('v1.4.0'), record);
+  assert.equal(posts.size, 1);
+});
