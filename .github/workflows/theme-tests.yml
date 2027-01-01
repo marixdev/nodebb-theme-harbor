@@ -13,3 +13,5 @@ jobs:
       - run: node --test test/*.test.js
 
       - run: npm test --prefix nodebb-plugin-mini-panel-releases
+
+      - run: npm test --prefix nodebb-plugin-mpn-activation

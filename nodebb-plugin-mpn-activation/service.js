@@ -1,0 +1,95 @@
+'use strict';
+const { createHmac, createHash, randomBytes, sign, timingSafeEqual } = require('node:crypto');
+const { isIP, SocketAddress } = require('node:net');
+const TTL = 900;
+const hex = (value, n) => typeof value === 'string' && new RegExp(`^[a-f0-9]{${n}}$`).test(value);
+const hash = value => createHash('sha256').update(value).digest('hex');
+const equal = (a, b) => hex(a, 64) && hex(b, 64) && timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
+const err = (status, message) => Object.assign(new Error(message), { status });
+function ipInfo(raw) {
+  if (typeof raw !== 'string' || !isIP(raw)) throw err(400, 'Invalid server address');
+  if (raw.toLowerCase().startsWith('::ffff:') && isIP(raw.slice(7)) === 4) raw = raw.slice(7);
+  const family = isIP(raw);
+  const ip = new SocketAddress({ address: raw, family: family === 4 ? 'ipv4' : 'ipv6', port: 0 }).address;
+  if (family === 6 && ip.startsWith('::ffff:') && isIP(ip.slice(7)) === 4) return ipInfo(ip.slice(7));
+  if (family === 4) {
+    const parts = ip.split('.');
+    return { ip, masked: `${parts[0]}.***.***.${parts[3]}` };
+  }
+  // SocketAddress canonicalises IPv6; don't expose a full /64 or interface ID.
+  const [left, right = ''] = ip.split('::');
+  const a = left ? left.split(':') : [];
+  const b = right ? right.split(':') : [];
+  const parts = ip.includes('::') ? [...a, ...Array(8 - a.length - b.length).fill('0'), ...b] : a;
+  return { ip, masked: `${parts[0]}:****:****:****:****:****:****:${parts[7]}` };
+}
+function createService(store, { secret, signingKey, now = Date.now }) {
+  if (!Buffer.isBuffer(secret) || secret.length !== 32 || signingKey?.asymmetricKeyType !== 'ed25519') throw new Error('Activation secrets not configured');
+  const hmac = (purpose, value) => createHmac('sha256', secret).update(purpose + '\0' + value).digest('hex');
+  const uidOK = uid => Number.isSafeInteger(uid) && uid > 0;
+  async function pending(code) {
+    if (!hex(code, 32)) throw err(404, 'Invalid or expired activation code');
+    const record = await store.get(`pending:${hash(code)}`);
+    if (!record || Number(record.expires) <= now()) throw err(404, 'Invalid or expired activation code');
+    return record;
+  }
+  async function begin(body, rawIp) {
+    const os = body?.os;
+    const proof = body?.proof;
+    if (typeof os !== 'string' || !/^[\p{L}\p{N} ._()+/-]{1,80}$/u.test(os) || !hex(proof, 64)) throw err(400, 'Invalid activation request');
+    const { ip, masked } = ipInfo(rawIp);
+    const fingerprint = hmac('ip-v1', ip);
+    const code = randomBytes(16).toString('hex');
+    const expires = now() + TTL * 1000;
+    await store.put(`pending:${hash(code)}`, { fingerprint, masked, os, proof, expires, uid: 0 }, TTL);
+    return { code, masked, expires };
+  }
+  async function preview(code) {
+    const { masked, os, uid } = await pending(code);
+    if (Number(uid)) throw err(409, 'Activation code already confirmed');
+    return { masked, os };
+  }
+  async function approve(code, uid) {
+    if (!uidOK(uid)) throw err(401, 'Sign in required');
+    const record = await pending(code);
+    if (Number(record.uid) === uid) return;
+    if (Number(record.uid)) throw err(409, 'Activation code already confirmed');
+    // Atomic increment is shared between workers; if the winner crashes the client starts a fresh request.
+    if (await store.claim(`pending:${hash(code)}`) !== 1) throw err(409, 'Activation code already claimed');
+    const id = hmac('license-v1', `${uid}:${record.fingerprint}`);
+    const key = 'MPN-' + hmac('cdkey-v1', id).slice(0, 20).toUpperCase().match(/.{5}/g).join('-');
+    const previous = await store.get(`license:${id}`);
+    const license = { id, uid, cdKey: key, masked: record.masked, os: record.os, created: previous?.created || now() };
+    await store.put(`license:${id}`, license);
+    await store.add(`user:${uid}`, id);
+    await store.put(`pending:${hash(code)}`, { ...record, uid, id }, Math.max(1, Math.ceil((Number(record.expires) - now()) / 1000)));
+  }
+  async function poll(code, secretValue) {
+    const record = await pending(code);
+    if (!hex(secretValue, 64) || !equal(hash(secretValue), record.proof)) throw err(401, 'Invalid device proof');
+    if (!Number(record.uid)) return { status: 'pending' };
+    const license = await store.get(`license:${record.id}`);
+    if (!license || Number(license.uid) !== Number(record.uid)) throw err(409, 'Activation unavailable');
+    // Per-installation support credential is distinct from the reusable CD Key and never stored raw.
+    const token = hmac('device-v1', `${record.id}:${secretValue}`);
+    await store.put(`device:${hash(token)}`, { uid: Number(record.uid), id: record.id });
+    const payload = Buffer.from(JSON.stringify({ version: 1, id: record.id, uid: Number(record.uid), cdKey: license.cdKey, proof: record.proof }));
+    return { status: 'active', payload: payload.toString('base64url'), signature: sign(null, payload, signingKey).toString('base64url'), token };
+  }
+  async function servers(uid) {
+    if (!uidOK(uid)) throw err(401, 'Sign in required');
+    const ids = await store.members(`user:${uid}`);
+    const records = await Promise.all(ids.map(id => store.get(`license:${id}`)));
+    return records.filter(r => r && Number(r.uid) === uid).map(({ cdKey, masked, os, created }) => ({ cdKey, masked, os, created }));
+  }
+  async function authenticate(token) {
+    if (!hex(token, 64)) throw err(401, 'Invalid device credential');
+    const device = await store.get(`device:${hash(token)}`);
+    if (!device || !uidOK(Number(device.uid))) throw err(401, 'Invalid device credential');
+    const license = await store.get(`license:${device.id}`);
+    if (!license || Number(license.uid) !== Number(device.uid)) throw err(401, 'Invalid device credential');
+    return { uid: Number(device.uid), id: device.id };
+  }
+  return { begin, preview, approve, poll, servers, authenticate };
+}
+module.exports = { createService, ipInfo, TTL };

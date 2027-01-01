@@ -1,0 +1,9 @@
+{
+  "name": "nodebb-plugin-mpn-activation",
+  "version": "0.1.0",
+  "description": "Account-bound Mini Panel VPS activation",
+  "license": "MIT",
+  "main": "library.js",
+  "nbbpm": { "compatibility": "^4.14.3" },
+  "scripts": { "test": "node --test" }
+}
