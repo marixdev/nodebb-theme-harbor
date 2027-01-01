@@ -20,11 +20,11 @@ jobs:
       - run: npm test --prefix nodebb-plugin-mpn-docs
       - uses: actions/checkout@v4
         with:
-          repository: cloudron-io/nodebb-plugin-ticketding
-          ref: 39ce44fa30b8535aba835213d32111e09fc8c588
-          path: ticketding-upstream
-      - run: git -C ticketding-upstream apply "$GITHUB_WORKSPACE/support-upstream/mpn-support.patch"
-      - run: npm test --prefix ticketding-upstream
+          repository: marixdev/nodebb-plugin-mpn-support
+          ref: 09581cf2917f2e02baed488f82f4284c963e134a
+          path: mpn-support
+          persist-credentials: false
+      - run: npm test --prefix mpn-support
 
   documentation-snapshot:
     runs-on: ubuntu-latest
