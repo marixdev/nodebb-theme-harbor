@@ -1,0 +1,86 @@
+name: NodeBB landing integration
+on:
+  push:
+    branches: ['work/1.5.1-community']
+    paths: ['landing/**', 'landing.js', 'library.js', 'templates/**', 'scss/**', 'theme.scss', 'plugin.json', 'package*.json', 'public/landing/**', 'public/landing.js', 'nodebb-plugin-mpn-docs/**', '.github/workflows/landing-integration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  forum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: harbor
+      - uses: actions/checkout@v4
+        with:
+          repository: NodeBB/NodeBB
+          ref: f880a8627f8185ff0ecac70299de7ddae9a50fb8
+          path: nodebb
+      - uses: actions/checkout@v4
+        with:
+          repository: marixdev/mpn-docs
+          path: docs
+      - uses: actions/checkout@v4
+        with:
+          repository: marixdev/mini-panel
+          path: panel
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install forum and plugins
+        run: |
+          npm ci --ignore-scripts --prefix harbor
+          npm ci --ignore-scripts --prefix harbor/nodebb-plugin-mpn-docs
+          cp nodebb/install/package.json nodebb/package.json
+          npm install --no-audit --no-fund --prefix nodebb
+          ln -s "$GITHUB_WORKSPACE/harbor" nodebb/node_modules/nodebb-theme-harbor
+          ln -s "$GITHUB_WORKSPACE/harbor/nodebb-plugin-mpn-docs" nodebb/node_modules/nodebb-plugin-mpn-docs
+          node harbor/nodebb-plugin-mpn-docs/build-snapshot.mjs docs panel "$RUNNER_TEMP/mpn-docs"
+      - name: Start isolated NodeBB and verify landing
+        working-directory: nodebb
+        env:
+          MPN_DOCS_SNAPSHOT: ${{ runner.temp }}/mpn-docs
+          NODE_ENV: development
+        run: |
+          set -euo pipefail
+          SETUP=$(node -e 'const {randomUUID}=require("crypto");let pw=randomUUID();console.log(JSON.stringify({url:"http://127.0.0.1:4599",port:4599,secret:randomUUID(),database:"redis","redis:host":"127.0.0.1","redis:port":6379,"redis:password":"","redis:database":0,"admin:username":"admin","admin:email":"admin@example.com","admin:password":pw,"admin:password:confirm":pw}))')
+          ./nodebb setup "$SETUP" > "$RUNNER_TEMP/nodebb-setup.log" 2>&1
+          # Setup may change node_modules; ensure the local packages are linked before selecting.
+          ln -sfn "$GITHUB_WORKSPACE/harbor" node_modules/nodebb-theme-harbor
+          ln -sfn "$GITHUB_WORKSPACE/harbor/nodebb-plugin-mpn-docs" node_modules/nodebb-plugin-mpn-docs
+          ./nodebb reset -t nodebb-theme-harbor
+          ./nodebb activate nodebb-plugin-mpn-docs
+          ./nodebb build > "$RUNNER_TEMP/nodebb-build.log" 2>&1
+          node app.js > "$RUNNER_TEMP/nodebb-server.log" 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:4599/landing -o "$RUNNER_TEMP/landing.html"; then break; fi
+            kill -0 "$PID" || exit 1
+            sleep 1
+          done
+          grep -q 'mpn-landing-title' "$RUNNER_TEMP/landing.html"
+          curl -fsS 'http://127.0.0.1:4599/landing?lang=vi' -o "$RUNNER_TEMP/landing-vi.html"
+          grep -q 'Bảng điều khiển VPS' "$RUNNER_TEMP/landing-vi.html"
+          curl -fsS 'http://127.0.0.1:4599/api/landing?lang=vi' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{let v=JSON.parse(s);if(v.landing?.locale!=="vi")process.exit(1)})'
+          curl -fsS http://127.0.0.1:4599/docs/vi/intro -o /dev/null
+          curl -fsS http://127.0.0.1:4599/docs-assets/vi/site-databases.png -o /dev/null
+          curl -fsS http://127.0.0.1:4599/assets/plugins/nodebb-theme-harbor/landing/logo.svg -o /dev/null
+          curl -fsS http://127.0.0.1:4599/assets/plugins/nodebb-theme-harbor/ibmplex/ibm-plex-sans-latin-400-normal.woff2 -o /dev/null
+          curl -fsS http://127.0.0.1:4599/categories -o "$RUNNER_TEMP/categories.html"
+          grep -q 'categories-list' "$RUNNER_TEMP/categories.html"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staging-nodebb-logs
+          path: |
+            ${{ runner.temp }}/nodebb-build.log
+            ${{ runner.temp }}/nodebb-server.log
+          if-no-files-found: ignore
