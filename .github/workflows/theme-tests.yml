@@ -35,7 +35,7 @@ jobs:
           node-version: 24
       - uses: actions/checkout@v4
         with:
-          repository: marixdev/mpn-web
+          repository: marixdev/mpn-docs
           path: docs-source
           persist-credentials: false
       - uses: actions/checkout@v4

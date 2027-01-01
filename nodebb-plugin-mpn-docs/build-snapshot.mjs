@@ -9,10 +9,10 @@ const locales = ['en','vi','zh','ja','ko','de','fr','es','pt-br','id','ru','tr',
 const localeSet = new Set(locales);
 const slugRE = /^[a-z0-9-]+(?:\/[a-z0-9-]+)?$/;
 const assets = new Set();
-const [webArg,panelArg,outArg] = process.argv.slice(2);
-if (!webArg || !panelArg || !outArg) throw new Error('usage: npm run snapshot -- <mpn-web checkout> <mini-panel checkout> <new output directory>');
-const web=path.resolve(webArg), panel=path.resolve(panelArg), out=path.resolve(outArg);
-const docs=path.join(web,'src/content/docs');
+const [docsArg,panelArg,outArg] = process.argv.slice(2);
+if (!docsArg || !panelArg || !outArg) throw new Error('usage: npm run snapshot -- <mpn-docs checkout> <mini-panel checkout> <new output directory>');
+const sourceRoot=path.resolve(docsArg), panel=path.resolve(panelArg), out=path.resolve(outArg);
+const docs=path.join(sourceRoot,'src/content/docs');
 const revision = repo => execFileSync('git',['-C',repo,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const files = await fs.readdir(docs,{recursive:true});
 const pages = [];
@@ -62,7 +62,7 @@ function link(href,page) {
 function image(href,page) {
   if (typeof href !== 'string' || /^(?:https?:|\/\/|data:)/i.test(href)) return '';
   const resolved=path.resolve(path.dirname(path.join(docs,page.name)),href);
-  const rel=path.relative(path.join(web,'src/assets/screenshots'),resolved).split(path.sep).join('/');
+  const rel=path.relative(path.join(sourceRoot,'src/assets/screenshots'),resolved).split(path.sep).join('/');
   if (!/^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+\.(png|jpe?g|webp)$/i.test(rel) || rel.includes('..')) throw new Error(`Unsafe image path: ${page.name}: ${href}`);
   assets.add(rel);
   return '/docs-assets/'+rel;
@@ -99,9 +99,9 @@ for (const locale of locales) if (!output.some(p=>p.locale===locale&&p.slug==='i
 // Build into a NEW directory. Deploy by switching an atomic symlink, not overwriting the current snapshot.
 await fs.mkdir(out,{recursive:false});
 for(const rel of assets) {
-  const src=path.join(web,'src/assets/screenshots',rel), dest=path.join(out,'assets',rel);
+  const src=path.join(sourceRoot,'src/assets/screenshots',rel), dest=path.join(out,'assets',rel);
   await fs.mkdir(path.dirname(dest),{recursive:true});
   await fs.copyFile(src,dest);
 }
-await fs.writeFile(path.join(out,'manifest.json'),JSON.stringify({version:1,webRevision:revision(web),panelRevision:revision(panel),locales,assets:[...assets].sort(),legacy,pages:output}));
+await fs.writeFile(path.join(out,'manifest.json'),JSON.stringify({version:1,docsRevision:revision(sourceRoot),panelRevision:revision(panel),locales,assets:[...assets].sort(),legacy,pages:output}));
 console.log(`Built ${output.length} documents in ${locales.length} languages; ${assets.size} screenshots.`);
