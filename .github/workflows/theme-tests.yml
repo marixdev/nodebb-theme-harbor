@@ -25,3 +25,29 @@ jobs:
           path: ticketding-upstream
       - run: git -C ticketding-upstream apply "$GITHUB_WORKSPACE/support-upstream/mpn-support.patch"
       - run: npm test --prefix ticketding-upstream
+
+  documentation-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/checkout@v4
+        with:
+          repository: marixdev/mpn-web
+          path: docs-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: marixdev/mini-panel
+          path: panel-source
+          persist-credentials: false
+      - run: npm ci --ignore-scripts --prefix nodebb-plugin-mpn-docs
+      - run: node nodebb-plugin-mpn-docs/build-snapshot.mjs docs-source panel-source "$RUNNER_TEMP/mpn-docs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mpn-docs-snapshot
+          path: ${{ runner.temp }}/mpn-docs
+          if-no-files-found: error
+          retention-days: 7
