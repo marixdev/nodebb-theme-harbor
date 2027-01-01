@@ -51,7 +51,9 @@ function sidebar(pages,locale,selected) {
 async function render(req,res) {
   const data=await snapshot();
   if(!data) return res.status(503).send('Documentation temporarily unavailable');
-  const locale=req.params.locale||'en';
+  const chosen = String(req.query.lang || res.locals.config?.userLang || 'en').toLowerCase();
+  const preferred = chosen === 'zh-cn' ? 'zh' : chosen.startsWith('en-') ? 'en' : chosen;
+  const locale=req.params.locale||(locales.includes(preferred)?preferred:'en');
   if(!locales.includes(locale)) return res.sendStatus(404);
   const slug=[req.params.section,req.params.page].filter(Boolean).join('/')||'intro';
   if(!slugRE.test(slug)) return res.sendStatus(404);

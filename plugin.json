@@ -45,7 +45,8 @@
   ],
   "scripts": [
     "../nodebb-theme-harmony/public/harmony.js",
-    "public/mpanel.js"
+    "public/mpanel.js",
+    "public/landing.js"
   ],
   "modules": {
     "../admin/plugins/harmony.js": "../nodebb-theme-harmony/public/admin.js",
@@ -54,7 +55,9 @@
   "staticDirs": {
     "inter": "../nodebb-theme-harmony/node_modules/@fontsource/inter/files",
     "poppins": "../nodebb-theme-harmony/node_modules/@fontsource/poppins/files",
-    "jbmono": "public/fonts/jbmono"
+    "jbmono": "public/fonts/jbmono",
+    "landing": "public/landing",
+    "ibmplex": "node_modules/@fontsource/ibm-plex-sans/files"
   },
   "languages": "languages",
   "defaultLang": "en-GB"

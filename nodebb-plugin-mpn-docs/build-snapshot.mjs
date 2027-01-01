@@ -97,6 +97,15 @@ for (const p of pages) {
 }
 for (const locale of locales) if (!output.some(p=>p.locale===locale&&p.slug==='intro')) throw new Error(`Missing locale: ${locale}`);
 // Build into a NEW directory. Deploy by switching an atomic symlink, not overwriting the current snapshot.
+// Include the independently maintained landing-page gallery as part of the same asset snapshot.
+try {
+  const gallery=JSON.parse(await fs.readFile(path.join(sourceRoot,'landing-screenshots.json'),'utf8'));
+  if(!Array.isArray(gallery)||gallery.length>500) throw new Error('Invalid landing gallery manifest');
+  for(const rel of gallery) {
+    if(typeof rel!=='string'||!/^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+\.(png|jpe?g|webp)$/i.test(rel)||rel.includes('..')) throw new Error('Invalid landing screenshot');
+    assets.add(rel);
+  }
+} catch(error) { if(error.code!=='ENOENT') throw error; }
 await fs.mkdir(out,{recursive:false});
 for(const rel of assets) {
   const src=path.join(sourceRoot,'src/assets/screenshots',rel), dest=path.join(out,'assets',rel);

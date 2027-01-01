@@ -23,6 +23,7 @@
   },
   "author": "marixdev",
   "dependencies": {
+    "@fontsource/ibm-plex-sans": "6.0.3",
     "nodebb-theme-harmony": "3.3.15"
   },
   "files": [
@@ -40,6 +41,12 @@
     "category-translations.json",
     "category-descriptions.json",
     "LICENSE",
-    "THIRD_PARTY_NOTICES.md"
-  ]
+    "THIRD_PARTY_NOTICES.md",
+    "landing.js",
+    "landing/"
+  ],
+  "devDependencies": {
+    "benchpressjs": "2.5.5",
+    "sass": "1.109.0"
+  }
 }

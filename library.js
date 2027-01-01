@@ -94,4 +94,18 @@ theme.localizeCategories = async function (data) {
  return data;
 };
 
+// Use NodeBB's normal page-routing and authentication middleware. The homepage can be
+// switched to /landing in ACP only after the staging deployment is validated.
+theme.init = async function (params) {
+	await harmony.init.call(this, params);
+	const { landingData } = require('./landing');
+	const helpers = require.main.require('./src/routes/helpers');
+	helpers.setupPageRoute(params.router, '/landing', [], async (req, res) => {
+		const [release, count] = await Promise.all([latestRelease(), installCount()]);
+		const lang = req.query.lang || res.locals.config?.userLang || 'en-GB';
+		const landing = landingData(lang, nconf.get('relative_path') || '', release, count);
+		res.render('mpn-landing', { title: landing.texts.homeTitle, description: landing.description, landing });
+	});
+};
+
 module.exports = theme;

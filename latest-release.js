@@ -6,7 +6,7 @@ const tagPattern = /^v\d+\.\d+\.\d+$/;
 // Keep the last verified stable release through a temporary API failure.
 // Concurrent requests share a single lookup; normal traffic only checks every five minutes.
 function makeLatestRelease({ fetcher = fetch, now = Date.now } = {}) {
-  let current = 'v1.4.0'; // Verified stable release when this theme revision was prepared.
+  let current = 'v1.5.0'; // Verified stable release when this theme revision was prepared.
   let nextCheck = 0;
   let pending;
   return async function latestRelease() {

@@ -17,7 +17,7 @@
 			{{{ else }}}
 			<a class="btn btn-primary" href="{config.relative_path}/register"><i class="fa fa-user-plus" aria-hidden="true"></i> {{tx("mpanel:hero.join")}}</a>
 			{{{ end }}}
-			<a class="btn btn-mp-ghost" href="https://mpanel.biz" target="_blank" rel="noopener"><i class="fa fa-book" aria-hidden="true"></i> {{tx("mpanel:docs")}}</a>
+			<a class="btn btn-mp-ghost" href="{config.relative_path}/docs"><i class="fa fa-book" aria-hidden="true"></i> {{tx("mpanel:docs")}}</a>
 			<a class="btn btn-mp-ghost" href="https://github.com/marixdev/mini-panel" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i> {{tx("mpanel:github")}}</a>
 			<a class="btn btn-mp-ghost" href="https://ko-fi.com/marixdev" target="_blank" rel="noopener noreferrer"><i class="fa fa-mug-hot" aria-hidden="true"></i> {{tx("mpanel:support")}}</a>
 		</div>
