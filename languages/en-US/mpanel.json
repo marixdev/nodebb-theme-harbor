@@ -33,5 +33,7 @@
   "empty-chat": "No messages yet.",
   "empty-posts": "No posts yet.",
   "open-chat": "Open chat",
-  "send-chat": "Send"
+  "send-chat": "Send",
+  "profile": "Profile",
+  "my-servers": "My Servers"
 }

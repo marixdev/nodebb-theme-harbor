@@ -34,5 +34,7 @@
   "empty-posts": "投稿はまだありません。",
   "open-chat": "チャットを開く",
   "send-chat": "送信",
-  "hero.installs": "記録されたインストール数:"
+  "hero.installs": "記録されたインストール数:",
+  "profile": "プロフィール",
+  "my-servers": "マイサーバー"
 }

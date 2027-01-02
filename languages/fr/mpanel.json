@@ -34,5 +34,7 @@
   "empty-posts": "Aucune publication pour le moment.",
   "open-chat": "Ouvrir la discussion",
   "send-chat": "Envoyer",
-  "hero.installs": "Installations enregistrées :"
+  "hero.installs": "Installations enregistrées :",
+  "profile": "Profil",
+  "my-servers": "Mes serveurs"
 }

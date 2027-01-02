@@ -7,7 +7,7 @@
       <div class="col-12 col-md-6 col-lg-4"><div class="card card-body gap-2">
         <h2 class="h5">{servers.os}</h2>
         <p class="text-secondary mb-0">{servers.masked}</p>
-        <p class="font-monospace mb-0">{servers.cdKey}</p>
+        <div><span class="small text-secondary">CD-Key</span><p class="font-monospace mb-0">{servers.cdKey}</p></div>
         {{{ if servers.connected }}}
           <span class="badge text-bg-success align-self-start">Connected</span>
           <form method="post" action="{config.relative_path}/my-servers/revoke">

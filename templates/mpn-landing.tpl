@@ -3,7 +3,10 @@
 		<a href="{landing.docsUrl}">{landing.texts.docs}</a>
 		<a href="{landing.forumUrl}">{landing.texts.forum}</a>
 		<a href="{landing.releaseUrl}">{landing.texts.news}</a>
-		{{{ if loggedIn }}}<a href="{config.relative_path}/me">{{tx("global:header.profile")}}</a>{{{ else }}}
+		{{{ if loggedIn }}}
+		<a href="{config.relative_path}/my-servers">{{tx("mpanel:my-servers")}}</a>
+		<a href="{config.relative_path}/me">{{tx("mpanel:profile")}}</a>
+		{{{ else }}}
 		<a href="{config.relative_path}/login">{{tx("global:login")}}</a>
 		<a href="{config.relative_path}/register">{{tx("global:register")}}</a>{{{ end }}}
 	</nav>

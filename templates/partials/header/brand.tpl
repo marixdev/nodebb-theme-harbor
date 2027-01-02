@@ -13,6 +13,7 @@
 		<nav class="mp-toplinks d-flex align-items-center gap-1 flex-wrap" aria-label="{{tx("mpanel:project-links")}}">
 			<a href="{relative_path}/docs">{{tx("mpanel:docs")}}</a>
 			<a href="{relative_path}/categories">{{tx("mpanel:categories")}}</a>
+			{{{ if loggedIn }}}<a href="{relative_path}/my-servers">{{tx("mpanel:my-servers")}}</a>{{{ end }}}
 			<a href="https://github.com/marixdev/mini-panel/releases" target="_blank" rel="noopener">{{tx("mpanel:releases")}}</a>
 			<a href="https://github.com/marixdev/mini-panel" target="_blank" rel="noopener" aria-label="{{tx("mpanel:github-repo")}}"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
 		</nav>

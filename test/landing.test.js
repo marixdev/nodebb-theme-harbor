@@ -32,11 +32,24 @@ test('all 14 original landing pages render through NodeBB Benchpress with local 
 		}
 	}
 });
-test('signed-in landing uses the actual NodeBB profile translation key', async () => {
-	const landing = landingData('vi', '/forum');
-	const html = await benchpress.compileRender(template, { landing, config: { relative_path: '/forum' }, loggedIn: true });
-	assert.match(html, /href="\/forum\/me">global:header\.profile<\/a>/);
-	assert.doesNotMatch(html, /global:profile|href="\/forum\/(?:login|register)"/);
+test('authenticated users can find their profile and CD keys in both navigation layouts in all supported languages', async () => {
+	const header = fs.readFileSync(path.join(__dirname, '../templates/partials/header/brand.tpl'), 'utf8');
+	const langCodes = { en: 'en-GB', zh: 'zh-CN', 'pt-br': 'pt-BR' };
+	for (const locale of locales) {
+		const dictionary = require('../languages/' + (langCodes[locale] || locale) + '/mpanel.json');
+		benchpress.registerHelper('tx', key => key.startsWith('mpanel:') ? dictionary[key.slice(7)] || key : key);
+		const landing = landingData(locale, '/forum');
+		const data = { landing, config: { relative_path: '/forum', theme: {} }, relative_path: '/forum' };
+		const html = await benchpress.compileRender(template, { ...data, loggedIn: true });
+		const topbar = await benchpress.compileRender(header, { ...data, loggedIn: true });
+		assert.ok(html.includes('href="/forum/my-servers">' + dictionary['my-servers'] + '</a>'), locale);
+		assert.ok(html.includes('href="/forum/me">' + dictionary.profile + '</a>'), locale);
+		assert.ok(topbar.includes('href="/forum/my-servers">' + dictionary['my-servers'] + '</a>'), locale);
+		assert.doesNotMatch(html, /global:profile|mpanel:profile|mpanel:my-servers|href="\/forum\/(?:login|register)"/);
+		assert.doesNotMatch(await benchpress.compileRender(template, { ...data, loggedIn: false }), /href="\/forum\/my-servers"/);
+		assert.doesNotMatch(await benchpress.compileRender(header, { ...data, loggedIn: false }), /href="\/forum\/my-servers"/);
+	}
+	benchpress.registerHelper('tx', key => key);
 });
 test('locale normalization, zero count and unavailable data', () => {
 	assert.equal(landingData('zh-CN').locale, 'zh');
