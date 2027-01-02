@@ -1,5 +1,5 @@
-/* Port of the owner's original Mini Panel landing page, scoped to the NodeBB landing route. */
-.mpn-landing {
+/* Shared Mini Panel design tokens; landing-specific layout remains scoped below. */
+:root {
 	--sl-font-system: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 	--sl-font-system-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 	--lp-radius: 0.75rem;
@@ -7,7 +7,7 @@
 	--lp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-:root[data-bs-theme='dark'] .mpn-landing {
+:root[data-bs-theme='dark'] {
 	--sl-color-accent-low: #1a2150;
 	--sl-color-accent: #6f82e0;
 	--sl-color-accent-high: #c3cdff;
@@ -39,7 +39,7 @@
 	--lp-term-text: #e6e8f0;
 }
 
-.mpn-landing {
+:root {
 	--sl-color-accent-low: #e3e7fa;
 	--sl-color-accent: #3949ab;
 	--sl-color-accent-high: #26338a;
@@ -1265,7 +1265,6 @@
 body:has(.mpn-landing) { background:#fbfbfd; }
 :root[data-bs-theme="dark"] body:has(.mpn-landing) { background:#0e1017; }
 
-.mp-landing-brand { display:none; }
 .layout-container:has(.mpn-landing) .mp-landing-brand {
  display:inline-flex; align-items:center; gap:.65rem; font:700 1.15rem 'IBM Plex Sans',system-ui,sans-serif; color:inherit; white-space:nowrap;
 }

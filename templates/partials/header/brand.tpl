@@ -1,21 +1,9 @@
 <div class="container-lg px-md-4 brand-container mp-topbar">
-	<div class="col-12 d-flex align-items-center gap-3 py-3 {{{ if config.theme.centerHeaderElements }}}justify-content-center{{{ end }}}">
+	<div class="col-12 d-flex align-items-center gap-2 gap-md-3 py-3 flex-wrap {{{ if config.theme.centerHeaderElements }}}justify-content-center{{{ end }}}">
 		<div component="brand/wrapper" class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
 			<a class="mp-landing-brand text-decoration-none" href="{relative_path}/landing"><img src="{relative_path}/assets/plugins/nodebb-theme-harbor/landing/logo.svg" alt="" width="36" height="26"><span>Mini Panel</span></a>
-			{{{ if brand:logo }}}
-			<a component="brand/anchor" href="{{{ if brand:logo:url }}}{brand:logo:url}{{{ else }}}{relative_path}/{{{ end }}}" title="{{tx("global:header.brand-logo")}}">
-				<img component="brand/logo" alt="{{{ if brand:logo:alt }}}{brand:logo:alt}{{{ else }}}{{tx("global:header.brand-logo")}}{{{ end }}}" class="{brand:logo:display}" src="{{cacheBustedUrl(brand:logo, brand:logo:updatedAt)}}" />
-			</a>
-			{{{ else }}}
-			<a href="{relative_path}/" class="mp-mark d-lg-none text-decoration-none" aria-hidden="true" tabindex="-1">mp</a>
-			{{{ end }}}
-			<a component="siteTitle" class="text-truncate text-decoration-none" href="{{{ if title:url }}}{title:url}{{{ else }}}{relative_path}/{{{ end }}}">
-				<h1 class="mp-site-title mb-0 text-truncate">{config.siteTitle}</h1>
-			</a>
-			<span class="mp-chip d-none d-md-inline-flex"><span class="mp-pulse" aria-hidden="true"></span>GPL-3.0 &middot; Go</span>
 		</div>
-		<nav class="mp-toplinks d-none d-md-flex align-items-center gap-1" aria-label="{{tx("mpanel:project-links")}}">
-			<a href="{relative_path}/landing">Mini Panel</a>
+		<nav class="mp-toplinks d-flex align-items-center gap-1 flex-wrap" aria-label="{{tx("mpanel:project-links")}}">
 			<a href="{relative_path}/docs">{{tx("mpanel:docs")}}</a>
 			<a href="{relative_path}/categories">{{tx("mpanel:categories")}}</a>
 			<a href="https://github.com/marixdev/mini-panel/releases" target="_blank" rel="noopener">{{tx("mpanel:releases")}}</a>

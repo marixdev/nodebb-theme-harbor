@@ -3,9 +3,8 @@
 	{{widgets.header.html}}
 	{{{ end }}}
 </div>
-<!-- IMPORT partials/mpanel/hero.tpl -->
 <div class="d-flex align-items-baseline justify-content-between mp-section-head">
-	<h2 class="mp-section-title">{{tx("mpanel:categories")}}</h2>
+	<h1 class="mp-section-title">{{tx("mpanel:categories")}}</h1>
 	<a class="mp-section-link" href="{config.relative_path}/recent">{{tx("mpanel:latest-topics")}} <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
 </div>
 <div class="row flex-fill py-2">

@@ -80,15 +80,6 @@ theme.localizeCategories = async function (data) {
   return copy;
  }
  data.templateData = localize(data.templateData);
- if (Array.isArray(data.templateData.categories)) {
-  const [release, count] = await Promise.all([latestRelease(), installCount()]);
-  data.templateData.mpLatestRelease = release;
-  if (count !== null) {
-   data.templateData.mpInstallCount = new Intl.NumberFormat(locale).format(count);
-   const prefix = {'en-GB': '', 'zh-CN': '/zh', 'pt-BR': '/pt-br'}[locale] ?? '/' + locale;
-   data.templateData.mpInstallStatsUrl = 'https://mpanel.biz' + prefix + '/install/#installation-statistics';
-  }
- }
  if (typeof data.templateData.title === 'string') data.templateData.title = translateName(data.templateData.title);
  await localizeRelease(data.templateData, locale, markdown => hooks.fire('filter:parse.raw', markdown));
  return data;

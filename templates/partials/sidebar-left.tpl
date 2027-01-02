@@ -1,9 +1,5 @@
-<nav component="sidebar/left" class="{{{ if config.theme.openSidebars}}}open{{{ end }}} text-dark bg-light sidebar sidebar-left start-0 border-end vh-100 d-none d-lg-flex flex-column justify-content-between sticky-top">
-	<a class="mp-side-brand d-flex align-items-center gap-2 text-decoration-none" href="{relative_path}/" aria-label="{config.siteTitle}">
-		<span class="mp-mark" aria-hidden="true">mp</span>
-		<span class="mp-side-name visible-open text-truncate">mini<span>panel</span></span>
-	</a>
-	<ul id="main-nav" class="list-unstyled d-flex flex-column w-100 gap-1 mt-2 overflow-y-auto">
+<nav component="sidebar/left" class="{{{ if config.theme.openSidebars}}}open{{{ end }}} text-dark bg-light sidebar sidebar-left start-0 border-end vh-100 d-none d-lg-flex flex-column sticky-top">
+	<ul id="main-nav" class="list-unstyled d-flex flex-column w-100 gap-1 mt-3 overflow-y-auto">
 		{{{ each navigation }}}
 		{{{ if displayMenuItem(@root, @index) }}}
 		<li class="nav-item mx-2 {./class}{{{ if ./dropdown }}} dropend{{{ end }}}" title="{tx(./title)}">
@@ -28,7 +24,7 @@
 		{{{ end }}}
 		{{{ end }}}
 	</ul>
-	<div class="sidebar-toggle-container align-self-start">
+	<div class="sidebar-toggle-container align-self-start mt-auto">
 		{{{ if !config.disableCustomUserSkins }}}
 		<!-- IMPORT partials/skin-switcher.tpl -->
 		{{{ end }}}

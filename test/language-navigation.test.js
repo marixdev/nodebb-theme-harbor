@@ -37,8 +37,8 @@ test('explicit Vietnamese choice replaces stale Filipino cookie and carries into
  const data={req:apiReq,res:{locals:{config:{userLang:'fil'}}},templateData:{categories:[{cid:1,name:'News'}]}};
  await theme.localizeCategories(data);
  assert.equal(data.templateData.categories[0].name,'Tin tức');
- assert.equal(data.templateData.mpInstallCount,new Intl.NumberFormat('vi').format(1234));
- assert.equal(data.templateData.mpInstallStatsUrl,'https://mpanel.biz/vi/install/#installation-statistics');
+ assert.equal(data.templateData.mpInstallCount, undefined);
+ assert.equal(data.templateData.mpLatestRelease, undefined);
 });
 
 test('invalid URL language does not replace a valid cookie', async () => {

@@ -1,32 +1,32 @@
-// Mini Panel palette: Go-blue brand, cool-slate neutrals, deep "server ink" for chrome.
-$mp-brand:      #0A7EA4;
-$mp-accent:     #00ADD8;
-$mp-ink:        #0E1726;
-$mp-surface:    #F3F6F9;
-$mp-line:       #E1E7EE;
+// Mini Panel palette: indigo brand and neutral surfaces from the product landing.
+$mp-brand:      #3949ab;
+$mp-accent:     #3949ab;
+$mp-ink:        #10131c;
+$mp-surface:    #fbfbfd;
+$mp-line:       #e3e5ec;
 
 $white:    #fff;
 $gray-100: $mp-surface;
-$gray-200: #E9EEF3;
+$gray-200: #f4f5f9;
 $gray-300: $mp-line;
-$gray-500: #8A97A8;
-$gray-600: #5B6878;
-$gray-700: #3B4757;
-$gray-800: #1B2433;
+$gray-500: #a5a9b7;
+$gray-600: #535869;
+$gray-700: #3d4254;
+$gray-800: #1e2230;
 $gray-900: $mp-ink;
 
 $blue:    $mp-brand;
 $cyan:    $mp-accent;
-$green:   #15A36A;
+$green:   #15803d;
 
 $primary:   $mp-brand;
 $info:      $mp-accent;
 $light:     $mp-surface;
 $dark:      $mp-ink;
 
-$body-color:        #1B2433;
+$body-color:        #1e2230;
 $body-bg:           $mp-surface;
-$body-tertiary-bg:  #E9EEF3;
+$body-tertiary-bg:  #f4f5f9;
 $border-color:      $mp-line;
 $link-color:        $mp-brand;
 
@@ -34,21 +34,21 @@ $border-radius:     .5rem;
 $border-radius-sm:  .375rem;
 $border-radius-lg:  .75rem;
 
-$font-family-secondary: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+$font-family-secondary: "IBM Plex Sans", system-ui, sans-serif;
 $font-family-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-// Dark mode: same "server ink" family the sidebar already uses
-$body-color-dark:               #D7E0EB;
-$body-bg-dark:                  #0A111B;
-$body-secondary-color-dark:     #93A3B8;
-$body-secondary-bg-dark:        #111B28;
-$body-tertiary-bg-dark:         #0E1724;
-$body-emphasis-color-dark:      #F2F6FA;
-$border-color-dark:             #1F2B3C;
-$link-color-dark:               #38BDE0;
-$link-hover-color-dark:         #6FD1EC;
-$primary-text-emphasis-dark:    #6FD1EC;
-$headings-color-dark:           #F2F6FA;
+// Dark mode matches the landing page.
+$body-color-dark:               #f2f3f7;
+$body-bg-dark:                  #0e1017;
+$body-secondary-color-dark:     #a2a7b8;
+$body-secondary-bg-dark:        #151822;
+$body-tertiary-bg-dark:         #1b1f2b;
+$body-emphasis-color-dark:      #f2f3f7;
+$border-color-dark:             #262b3a;
+$link-color-dark:               #8c9cff;
+$link-hover-color-dark:         #c3cdff;
+$primary-text-emphasis-dark:    #c3cdff;
+$headings-color-dark:           #f2f3f7;
 
 $font-path: "./plugins/nodebb-theme-harbor";
 

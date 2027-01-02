@@ -76,6 +76,10 @@ jobs:
           curl -fsS http://127.0.0.1:4599/assets/plugins/nodebb-theme-harbor/ibmplex/ibm-plex-sans-latin-400-normal.woff2 -o /dev/null
           curl -fsS http://127.0.0.1:4599/categories -o "$RUNNER_TEMP/categories.html"
           grep -q 'categories-list' "$RUNNER_TEMP/categories.html"
+          grep -q 'mp-landing-brand' "$RUNNER_TEMP/categories.html"
+          ! grep -q 'id="mp-hero-title"' "$RUNNER_TEMP/categories.html"
+          curl -fsS http://127.0.0.1:4599/recent -o /dev/null
+          curl -fsS http://127.0.0.1:4599/login -o /dev/null
       - uses: actions/upload-artifact@v4
         if: always()
         with:
