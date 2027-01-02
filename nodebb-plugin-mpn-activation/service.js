@@ -42,10 +42,10 @@ function createService(store, { secret, signingKey, now = Date.now }) {
     const consume = async (key, max) => {
       if (await store.increment(key, 120) > max) throw err(429, 'Too many activation requests; try again in a minute');
     };
-    await consume(`rate:${scope}:${window}:global`, global);
     const { ip } = ipInfo(rawIp);
     await consume(`rate:${scope}:${window}:${hmac('rate-ip-v1', ip)}`, individual);
     if (uidOK(uid)) await consume(`rate:${scope}:${window}:uid:${uid}`, individual);
+    await consume(`rate:${scope}:${window}:global`, global);
   }
   async function begin(body, rawIp) {
     const os = body?.os;
@@ -64,7 +64,7 @@ function createService(store, { secret, signingKey, now = Date.now }) {
     return { masked, os };
   }
   async function approve(code, uid) {
-    if (!uidOK(uid)) throw err(401, 'Sign in required');
+    if (!uidOK(uid) || await store.get(`deleted:${uid}`)) throw err(401, 'Sign in required');
     const record = await pending(code);
     if (Number(record.uid) === uid) return;
     if (Number(record.uid)) throw err(409, 'Activation code already confirmed');
@@ -83,6 +83,12 @@ function createService(store, { secret, signingKey, now = Date.now }) {
     await store.put(`license:${id}`, license);
     await store.add(`user:${uid}`, id);
     if (previous?.tokenHash && previous.tokenHash !== tokenHash) await store.remove(`device:${previous.tokenHash}`);
+    if (await store.get(`deleted:${uid}`)) {
+      await store.remove(`device:${tokenHash}`);
+      await store.remove(`license:${id}`);
+      await store.removeMember(`user:${uid}`, id);
+      throw err(401, 'Account no longer available');
+    }
     await store.put(`pending:${hash(code)}`, { ...record, uid, id }, Math.max(1, Math.ceil((Number(record.expires) - now()) / 1000)));
   }
   async function poll(code, secretValue) {
@@ -126,6 +132,10 @@ function createService(store, { secret, signingKey, now = Date.now }) {
     if (record?.tokenHash) await store.remove(`device:${record.tokenHash}`);
   }
   async function deleteAccount(uid) {
+    if (!uidOK(uid)) throw err(401, 'Invalid account');
+    // NodeBB fires the hook before deleting the account. Prevent late
+    // approvals during account removal without keeping a permanent tombstone.
+    await store.put(`deleted:${uid}`, { removed: 1 }, TTL * 2);
     for (const record of await servers(uid)) {
       const data = await store.get(`license:${record.id}`);
       if (data?.tokenHash) await store.remove(`device:${data.tokenHash}`);

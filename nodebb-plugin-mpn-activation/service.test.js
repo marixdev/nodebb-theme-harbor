@@ -12,6 +12,7 @@ function fixture() {
     claim: async key => ++data.get(key).claimed || (data.get(key).claimed = 1),
     add: async (key, id) => { if (!sets.has(key)) sets.set(key, new Set()); sets.get(key).add(id); },
     members: async key => [...(sets.get(key) || [])],
+    removeMember: async (key, value) => { sets.get(key)?.delete(value); },
     field: async (key, field, value) => { data.get(key)[field] = value; },
     remove: async key => { data.delete(key); sets.delete(key); },
     increment: async key => { const count = (data.get(key)?.count || 0) + 1; data.set(key, { count }); return count; },
@@ -100,6 +101,8 @@ test('account deletion removes activation entries and device authentication', as
   await service.deleteAccount(7);
   assert.deepEqual(await service.servers(7),[]);
   await assert.rejects(service.authenticate(result.token),{status:401});
+  const late = await begin();
+  await assert.rejects(service.approve(late.code,7),{status:401});
 });
 test('rate limits share canonical IP buckets, reset with time, and never persist raw addresses', async () => {
   const { service, data, expire } = fixture();

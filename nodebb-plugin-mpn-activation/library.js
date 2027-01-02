@@ -17,6 +17,7 @@ const store = {
   claim: key => db.incrObjectField(prefix + key, 'claimed'),
   add: (key, value) => db.setAdd(prefix + key, value),
   members: key => db.getSetMembers(prefix + key),
+  removeMember: (key, value) => db.setRemove(prefix + key, value),
   field: (key, field, value) => db.setObjectField(prefix + key, field, value),
   remove: key => db.delete(prefix + key),
   async increment(key, ttl) {
