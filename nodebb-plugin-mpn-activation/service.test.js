@@ -12,6 +12,9 @@ function fixture() {
     claim: async key => ++data.get(key).claimed || (data.get(key).claimed = 1),
     add: async (key, id) => { if (!sets.has(key)) sets.set(key, new Set()); sets.get(key).add(id); },
     members: async key => [...(sets.get(key) || [])],
+    field: async (key, field, value) => { data.get(key)[field] = value; },
+    remove: async key => { data.delete(key); sets.delete(key); },
+    increment: async key => { const count = (data.get(key)?.count || 0) + 1; data.set(key, { count }); return count; },
   }, { secret: randomBytes(32), signingKey: privateKey, now: () => now });
   const begin = async (ip = '192.0.2.42', os = 'Alpine Linux 3.25') => {
     const secret = randomBytes(32).toString('hex');
@@ -63,4 +66,47 @@ test('expired and racing approvals cannot grant a second account access', async 
   assert.equal(outcomes.filter(x => x.status === 'fulfilled').length, 1);
   expire();
   await assert.rejects(service.poll(req.code, req.secret));
+});
+
+test('reinstall rotates support credential, retains CD key, and rejects stale polls', async () => {
+  const { service, begin } = fixture();
+  const a = await begin(); await service.approve(a.code, 7);
+  const first = await service.poll(a.code, a.secret);
+  const b = await begin(); await service.approve(b.code, 7);
+  const second = await service.poll(b.code, b.secret);
+  assert.notEqual(first.token, second.token);
+  assert.equal(JSON.parse(Buffer.from(first.payload, 'base64url')).cdKey, JSON.parse(Buffer.from(second.payload, 'base64url')).cdKey);
+  await assert.rejects(service.authenticate(first.token), {status: 401});
+  await assert.rejects(service.poll(a.code, a.secret), {status: 409});
+  assert.equal((await service.authenticate(second.token)).uid, 7);
+  assert.equal((await service.poll(b.code, b.secret)).token, second.token);
+});
+test('owner alone can revoke support access; a revoked pending request cannot restore it', async () => {
+  const { service, begin } = fixture();
+  const req = await begin(); await service.approve(req.code, 7);
+  const result = await service.poll(req.code, req.secret);
+  const [{id,cdKey}] = await service.servers(7);
+  await assert.rejects(service.revoke(8,id), {status:404});
+  await service.revoke(7,id);
+  await assert.rejects(service.authenticate(result.token), {status:401});
+  await assert.rejects(service.poll(req.code,req.secret), {status:409});
+  assert.equal((await service.servers(7))[0].cdKey,cdKey);
+  assert.equal((await service.servers(7))[0].connected,false);
+});
+test('account deletion removes activation entries and device authentication', async () => {
+  const { service, begin } = fixture();
+  const req = await begin(); await service.approve(req.code, 7);
+  const result = await service.poll(req.code,req.secret);
+  await service.deleteAccount(7);
+  assert.deepEqual(await service.servers(7),[]);
+  await assert.rejects(service.authenticate(result.token),{status:401});
+});
+test('rate limits share canonical IP buckets, reset with time, and never persist raw addresses', async () => {
+  const { service, data, expire } = fixture();
+  for(let i=0;i<12;i++) await service.limit('begin','192.0.2.42');
+  await assert.rejects(service.limit('begin','::ffff:192.0.2.42'),{status:429});
+  await service.limit('begin','192.0.2.43');
+  assert.ok(!JSON.stringify([...data]).includes('192.0.2.42'));
+  expire();
+  await service.limit('begin','192.0.2.42');
 });

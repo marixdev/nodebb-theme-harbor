@@ -2,7 +2,7 @@ name: NodeBB landing integration
 on:
   push:
     branches: ['work/1.5.1-community']
-    paths: ['landing/**', 'landing.js', 'library.js', 'templates/**', 'scss/**', 'theme.scss', 'plugin.json', 'package*.json', 'public/landing/**', 'public/landing.js', 'nodebb-plugin-mpn-docs/**', '.github/workflows/landing-integration.yml']
+    paths: ['landing/**', 'landing.js', 'library.js', 'templates/**', 'scss/**', 'theme.scss', 'plugin.json', 'package*.json', 'public/landing/**', 'public/landing.js', 'nodebb-plugin-mpn-docs/**', 'nodebb-plugin-mpn-activation/**', '.github/workflows/landing-integration.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,6 +42,7 @@ jobs:
           npm install --no-audit --no-fund --prefix nodebb
           ln -s "$GITHUB_WORKSPACE/harbor" nodebb/node_modules/nodebb-theme-harbor
           ln -s "$GITHUB_WORKSPACE/harbor/nodebb-plugin-mpn-docs" nodebb/node_modules/nodebb-plugin-mpn-docs
+          ln -s "$GITHUB_WORKSPACE/harbor/nodebb-plugin-mpn-activation" nodebb/node_modules/nodebb-plugin-mpn-activation
           node harbor/nodebb-plugin-mpn-docs/build-snapshot.mjs docs panel "$RUNNER_TEMP/mpn-docs"
       - name: Start isolated NodeBB and verify landing
         working-directory: nodebb
@@ -55,8 +56,12 @@ jobs:
           # Setup may change node_modules; ensure the local packages are linked before selecting.
           ln -sfn "$GITHUB_WORKSPACE/harbor" node_modules/nodebb-theme-harbor
           ln -sfn "$GITHUB_WORKSPACE/harbor/nodebb-plugin-mpn-docs" node_modules/nodebb-plugin-mpn-docs
+          ln -sfn "$GITHUB_WORKSPACE/harbor/nodebb-plugin-mpn-activation" node_modules/nodebb-plugin-mpn-activation
           ./nodebb reset -t nodebb-theme-harbor
           ./nodebb activate nodebb-plugin-mpn-docs
+          ./nodebb activate nodebb-plugin-mpn-activation
+          export MPN_ACTIVATION_HMAC_KEY=$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')
+          export MPN_ACTIVATION_SIGNING_KEY=$(node -e 'console.log(require("crypto").generateKeyPairSync("ed25519").privateKey.export({format:"der",type:"pkcs8"}).toString("base64"))')
           ./nodebb build > "$RUNNER_TEMP/nodebb-build.log" 2>&1
           node app.js > "$RUNNER_TEMP/nodebb-server.log" 2>&1 &
           PID=$!
@@ -83,6 +88,7 @@ jobs:
           ! grep -q 'id="mp-hero-title"' "$RUNNER_TEMP/categories.html"
           curl -fsS http://127.0.0.1:4599/recent -o /dev/null
           curl -fsS http://127.0.0.1:4599/login -o /dev/null
+          ADMIN_PASSWORD=$(node -e 'console.log(JSON.parse(process.argv[1])["admin:password"])' "$SETUP") node "$GITHUB_WORKSPACE/harbor/nodebb-plugin-mpn-activation/integration-check.mjs"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

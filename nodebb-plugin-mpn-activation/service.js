@@ -33,6 +33,20 @@ function createService(store, { secret, signingKey, now = Date.now }) {
     if (!record || Number(record.expires) <= now()) throw err(404, 'Invalid or expired activation code');
     return record;
   }
+  // Fixed windows are shared by all NodeBB workers. The global budget limits
+  // database growth even if a client rotates addresses.
+  async function limit(scope, rawIp, uid) {
+    const policies = { begin: [12, 600], poll: [180, 3000], approve: [30, 600] };
+    const [individual, global] = policies[scope];
+    const window = Math.floor(now() / 60000);
+    const consume = async (key, max) => {
+      if (await store.increment(key, 120) > max) throw err(429, 'Too many activation requests; try again in a minute');
+    };
+    await consume(`rate:${scope}:${window}:global`, global);
+    const { ip } = ipInfo(rawIp);
+    await consume(`rate:${scope}:${window}:${hmac('rate-ip-v1', ip)}`, individual);
+    if (uidOK(uid)) await consume(`rate:${scope}:${window}:uid:${uid}`, individual);
+  }
   async function begin(body, rawIp) {
     const os = body?.os;
     const proof = body?.proof;
@@ -59,9 +73,16 @@ function createService(store, { secret, signingKey, now = Date.now }) {
     const id = hmac('license-v1', `${uid}:${record.fingerprint}`);
     const key = 'MPN-' + hmac('cdkey-v1', id).slice(0, 20).toUpperCase().match(/.{5}/g).join('-');
     const previous = await store.get(`license:${id}`);
-    const license = { id, uid, cdKey: key, masked: record.masked, os: record.os, created: previous?.created || now() };
+    // One current support credential per account/IP. Reinstalling rotates it
+    // without changing the CD key or requiring existing hosted sites to stop.
+    const token = hmac('device-v2', `${id}:${record.proof}`);
+    const tokenHash = hash(token);
+    const license = { id, uid, cdKey: key, masked: record.masked, os: record.os, created: previous?.created || now(), tokenHash };
+    await store.put(`device:${tokenHash}`, { uid, id });
+
     await store.put(`license:${id}`, license);
     await store.add(`user:${uid}`, id);
+    if (previous?.tokenHash && previous.tokenHash !== tokenHash) await store.remove(`device:${previous.tokenHash}`);
     await store.put(`pending:${hash(code)}`, { ...record, uid, id }, Math.max(1, Math.ceil((Number(record.expires) - now()) / 1000)));
   }
   async function poll(code, secretValue) {
@@ -71,8 +92,8 @@ function createService(store, { secret, signingKey, now = Date.now }) {
     const license = await store.get(`license:${record.id}`);
     if (!license || Number(license.uid) !== Number(record.uid)) throw err(409, 'Activation unavailable');
     // Per-installation support credential is distinct from the reusable CD Key and never stored raw.
-    const token = hmac('device-v1', `${record.id}:${secretValue}`);
-    await store.put(`device:${hash(token)}`, { uid: Number(record.uid), id: record.id });
+    const token = hmac('device-v2', `${record.id}:${record.proof}`);
+    if (!equal(hash(token), license.tokenHash)) throw err(409, 'Activation replaced or revoked; start again');
     const payload = Buffer.from(JSON.stringify({ version: 1, id: record.id, uid: Number(record.uid), cdKey: license.cdKey, proof: record.proof }));
     return { status: 'active', payload: payload.toString('base64url'), signature: sign(null, payload, signingKey).toString('base64url'), token };
   }
@@ -80,14 +101,14 @@ function createService(store, { secret, signingKey, now = Date.now }) {
     if (!uidOK(uid)) throw err(401, 'Sign in required');
     const ids = await store.members(`user:${uid}`);
     const records = await Promise.all(ids.map(id => store.get(`license:${id}`)));
-    return records.filter(r => r && Number(r.uid) === uid).map(({ id, cdKey, masked, os, created }) => ({ id, cdKey, masked, os, created }));
+    return records.filter(r => r && Number(r.uid) === uid).map(({ id, cdKey, masked, os, created, tokenHash }) => ({ id, cdKey, masked, os, created, connected: hex(tokenHash, 64) }));
   }
   async function authenticate(token) {
     if (!hex(token, 64)) throw err(401, 'Invalid device credential');
     const device = await store.get(`device:${hash(token)}`);
     if (!device || !uidOK(Number(device.uid))) throw err(401, 'Invalid device credential');
     const license = await store.get(`license:${device.id}`);
-    if (!license || Number(license.uid) !== Number(device.uid)) throw err(401, 'Invalid device credential');
+    if (!license || Number(license.uid) !== Number(device.uid) || !equal(hash(token), license.tokenHash)) throw err(401, 'Invalid device credential');
     return { uid: Number(device.uid), id: device.id };
   }
   async function accountIdentity(uid, id) {
@@ -96,6 +117,22 @@ function createService(store, { secret, signingKey, now = Date.now }) {
     if (!license || Number(license.uid) !== uid) throw err(404, 'Server not found');
     return { uid, id };
   }
-  return { begin, preview, approve, poll, servers, authenticate, accountIdentity };
+  async function revoke(uid, id) {
+    await accountIdentity(uid, id);
+    // Keep license/CD key: local receipt is still valid offline. Only support
+    // authentication is revoked, and an old pending poll cannot restore it.
+    const record = await store.get(`license:${id}`);
+    await store.field(`license:${id}`, 'tokenHash', '');
+    if (record?.tokenHash) await store.remove(`device:${record.tokenHash}`);
+  }
+  async function deleteAccount(uid) {
+    for (const record of await servers(uid)) {
+      const data = await store.get(`license:${record.id}`);
+      if (data?.tokenHash) await store.remove(`device:${data.tokenHash}`);
+      await store.remove(`license:${record.id}`);
+    }
+    await store.remove(`user:${uid}`);
+  }
+  return { begin, preview, approve, poll, servers, authenticate, accountIdentity, limit, revoke, deleteAccount };
 }
 module.exports = { createService, ipInfo, TTL };

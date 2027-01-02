@@ -17,6 +17,13 @@ const store = {
   claim: key => db.incrObjectField(prefix + key, 'claimed'),
   add: (key, value) => db.setAdd(prefix + key, value),
   members: key => db.getSetMembers(prefix + key),
+  field: (key, field, value) => db.setObjectField(prefix + key, field, value),
+  remove: key => db.delete(prefix + key),
+  async increment(key, ttl) {
+    const count = await db.incrObjectField(prefix + key, 'count');
+    await db.expire(prefix + key, ttl);
+    return Number(count);
+  },
 };
 let service;
 function configured() {
@@ -28,12 +35,14 @@ function configured() {
   });
   return service;
 }
-function machine(handler) {
+function machine(scope, handler) {
   return async (req, res) => {
     res.set('Cache-Control', 'no-store');
     if (!req.is('application/json') || !req.body || typeof req.body !== 'object') return res.sendStatus(415);
+    if (req.rawBody?.length > 1024 || Array.isArray(req.body)) return res.sendStatus(413);
     try {
       if (!configured()) return res.sendStatus(503);
+      await configured().limit(scope, req.ip);
       return res.json(await handler(req));
     } catch (error) {
       // Never include raw IP, request bodies, credentials or DB error details in responses/logs.
@@ -43,8 +52,12 @@ function machine(handler) {
 }
 exports.machineRoutes = async ({ app }) => {
   const root = base + '/api/mpn/v1/activation';
-  app.post(root + '/begin', machine(req => configured().begin(req.body, req.ip)));
-  app.post(root + '/poll', machine(req => configured().poll(req.body.code, req.body.secret)));
+  app.post(root + '/begin', machine('begin', req => configured().begin(req.body, req.ip)));
+  app.post(root + '/poll', machine('poll', async req => {
+    const receipt = await configured().poll(req.body.code, req.body.secret);
+    if (receipt.status === 'active') await exports.authenticateDevice(receipt.token);
+    return receipt;
+  }));
 };
 exports.pageRoutes = async ({ router, middleware }) => {
   function render(req, res, extra = {}) {
@@ -52,12 +65,16 @@ exports.pageRoutes = async ({ router, middleware }) => {
     res.set('Referrer-Policy', 'no-referrer');
     return res.render('mpn-activate', { title: 'Activate Mini Panel', csrf: generateToken(req), action: base + '/activate', disabled: !configured(), ...extra });
   }
-  routes.setupPageRoute(router, '/activate', [], async (req, res) => render(req, res, { signedIn: !!req.loggedIn }));
-  const protect = [middleware.authenticateRequest, middleware.redirectToHomeIfBanned, middleware.maintenanceMode, middleware.pluginHooks, middleware.registrationComplete, middleware.ensureLoggedIn, middleware.applyCSRF];
+  routes.setupPageRoute(router, '/activate', [], async (req, res) => {
+    if (!req.loggedIn && req.session) req.session.returnTo = '/activate';
+    return render(req, res, { signedIn: !!req.loggedIn });
+  });
+  const protect = [middleware.autoLocale, middleware.applyBlacklist, middleware.authenticateRequest, middleware.redirectToHomeIfBanned, middleware.maintenanceMode, middleware.pluginHooks, middleware.registrationComplete, middleware.ensureLoggedIn, middleware.applyCSRF, middleware.buildHeader].map(fn => routes.tryRoute(fn));
   router.post('/activate', ...protect, routes.tryRoute(async (req, res) => {
     if (!configured()) return res.sendStatus(503);
-    if (!req.loggedIn || !(Number(req.uid) > 0) || await user.bans.isBanned(req.uid)) return res.sendStatus(403);
+    if (!req.loggedIn || !(Number(req.uid) > 0) || !await user.exists(req.uid) || await user.bans.isBanned(req.uid)) return res.sendStatus(403);
     try {
+      await configured().limit('approve', req.ip, Number(req.uid));
       if (req.body.confirm === 'yes') {
         await configured().approve(req.body.code, Number(req.uid));
         return res.redirect(303, base + '/my-servers');
@@ -71,9 +88,25 @@ exports.pageRoutes = async ({ router, middleware }) => {
   }));
   routes.setupPageRoute(router, '/my-servers', [middleware.ensureLoggedIn], async (req, res) => {
     res.set('Cache-Control', 'no-store');
+    res.set('Referrer-Policy', 'no-referrer');
     const servers = configured() ? await configured().servers(Number(req.uid)) : [];
-    return res.render('mpn-servers', { title: 'My Servers', servers, unavailable: !configured() });
+    return res.render('mpn-servers', { title: 'My Servers', csrf: generateToken(req), servers, unavailable: !configured() });
   });
+  router.post('/my-servers/revoke', ...protect, routes.tryRoute(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!configured()) return res.sendStatus(503);
+    if (!req.loggedIn || !await user.exists(req.uid) || await user.bans.isBanned(req.uid)) return res.sendStatus(403);
+    try {
+      await configured().limit('approve', req.ip, Number(req.uid));
+      await configured().revoke(Number(req.uid), req.body.id);
+      return res.redirect(303, base + '/my-servers');
+    } catch (error) {
+      return res.sendStatus(error.status || 503);
+    }
+  }));
+};
+exports.deleteAccount = async ({ uid }) => {
+  if (configured()) await configured().deleteAccount(Number(uid));
 };
 exports.navigation = menu => menu.concat([{ route: '/my-servers', title: 'My Servers', text: 'My Servers', iconClass: 'fa-server', textClass: 'visible-xs-inline' }]);
 exports.authenticateDevice = async token => {
