@@ -1234,8 +1234,9 @@
 .lp-resource-footnote { margin: 1rem 0 0; color: var(--lp-muted); font-size: .92rem; line-height: 1.6; }
 @media (min-width: 50rem) { .lp-resource .lp-resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* NodeBB layout: hide forum's left rail only on the product landing; all community pages keep it. */
-.layout-container:has(.mpn-landing) > .sidebar-left { display: none !important; }
+/* NodeBB layout: hide both forum rails only on the product landing; community pages keep them. */
+.layout-container:has(.mpn-landing) > .sidebar-left,
+.layout-container:has(.mpn-landing) > .sidebar-right { display: none !important; }
 .layout-container:has(.mpn-landing) #panel { width: 100%; min-width: 0; }
 .layout-container:has(.mpn-landing) #content { max-width: 76rem; width: 100%; margin-inline: auto; }
 .layout-container:has(.mpn-landing) .mp-topbar { max-width: 76rem; }
