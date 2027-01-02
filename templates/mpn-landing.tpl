@@ -2,6 +2,7 @@
 	<nav class="lp-nav" aria-label="{landing.texts.community}">
 		<a href="{landing.docsUrl}">{landing.texts.docs}</a>
 		<a href="{landing.forumUrl}">{landing.texts.forum}</a>
+		<a href="{landing.supportUrl}">{landing.texts.supportCenter}</a>
 		<a href="{landing.releaseUrl}">{landing.texts.news}</a>
 		{{{ if loggedIn }}}
 		<a href="{landing.serversUrl}">{landing.texts.servers}</a>
@@ -72,6 +73,7 @@
 	</section>
 	<footer class="lp-footer">
 		<a href="{landing.forumUrl}">{landing.texts.forum}</a>
+		<a href="{landing.supportUrl}">{landing.texts.supportCenter}</a>
 		<a href="https://t.me/minipanelbiz" target="_blank" rel="noopener noreferrer">Telegram</a>
 		<a href="https://ko-fi.com/marixdev" target="_blank" rel="noopener noreferrer">{landing.texts.support}</a>
 		<a href="https://github.com/marixdev/mini-panel" target="_blank" rel="noopener noreferrer">GitHub</a>

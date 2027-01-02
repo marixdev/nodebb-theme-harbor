@@ -17,7 +17,7 @@ function normalizeLandingLocale(value) {
 function accountNavigation(lang, base = '') {
 	const locale = normalizeLandingLocale(lang);
 	const labels = accountLabels[locale];
-	return { profileUrl: base + '/me', serversUrl: base + '/my-servers', profile: labels.profile, servers: labels['my-servers'] };
+	return { profileUrl: base + '/me', serversUrl: base + '/my-servers', supportUrl: base + '/support', profile: labels.profile, servers: labels['my-servers'], support: labels['support-center'] };
 }
 
 function landingData(lang, base = '', release, count) {
@@ -32,7 +32,8 @@ function landingData(lang, base = '', release, count) {
 		...page,
 		profileUrl: account.profileUrl,
 		serversUrl: account.serversUrl,
-		texts: { ...page.texts, profile: account.profile, servers: account.servers },
+		supportUrl: account.supportUrl,
+		texts: { ...page.texts, profile: account.profile, servers: account.servers, supportCenter: account.support },
 		body: replaceBase(page.body),
 		actions: page.actions.map(a => ({ ...a, link: replaceBase(a.link), primary: a.variant === 'primary' })),
 		heroImage: base + '/docs-assets/' + page.monitor,

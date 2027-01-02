@@ -2,7 +2,7 @@ name: NodeBB landing integration
 on:
   push:
     branches: ['work/1.5.1-community']
-    paths: ['landing/**', 'landing.js', 'library.js', 'templates/**', 'scss/**', 'theme.scss', 'plugin.json', 'package*.json', 'public/landing/**', 'public/landing.js', 'nodebb-plugin-mpn-docs/**', 'nodebb-plugin-mpn-activation/**', '.github/workflows/landing-integration.yml']
+    paths: ['landing/**', 'languages/**', 'landing.js', 'library.js', 'templates/**', 'scss/**', 'theme.scss', 'plugin.json', 'package*.json', 'public/landing/**', 'public/landing.js', 'nodebb-plugin-mpn-docs/**', 'nodebb-plugin-mpn-activation/**', '.github/workflows/landing-integration.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,12 @@ jobs:
         with:
           repository: marixdev/mini-panel
           path: panel
+      - uses: actions/checkout@v4
+        with:
+          repository: marixdev/nodebb-plugin-mpn-support
+          ref: 9403d88a098ac1dd44595d71b90f082efd76e9ba
+          path: support
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -43,6 +49,7 @@ jobs:
           ln -s "$GITHUB_WORKSPACE/harbor" nodebb/node_modules/nodebb-theme-harbor
           ln -s "$GITHUB_WORKSPACE/harbor/nodebb-plugin-mpn-docs" nodebb/node_modules/nodebb-plugin-mpn-docs
           ln -s "$GITHUB_WORKSPACE/harbor/nodebb-plugin-mpn-activation" nodebb/node_modules/nodebb-plugin-mpn-activation
+          ln -s "$GITHUB_WORKSPACE/support" nodebb/node_modules/nodebb-plugin-mpn-support
           node harbor/nodebb-plugin-mpn-docs/build-snapshot.mjs docs panel "$RUNNER_TEMP/mpn-docs"
       - name: Start isolated NodeBB and verify landing
         working-directory: nodebb
@@ -57,9 +64,11 @@ jobs:
           ln -sfn "$GITHUB_WORKSPACE/harbor" node_modules/nodebb-theme-harbor
           ln -sfn "$GITHUB_WORKSPACE/harbor/nodebb-plugin-mpn-docs" node_modules/nodebb-plugin-mpn-docs
           ln -sfn "$GITHUB_WORKSPACE/harbor/nodebb-plugin-mpn-activation" node_modules/nodebb-plugin-mpn-activation
+          ln -sfn "$GITHUB_WORKSPACE/support" node_modules/nodebb-plugin-mpn-support
           ./nodebb reset -t nodebb-theme-harbor
           ./nodebb activate nodebb-plugin-mpn-docs
           ./nodebb activate nodebb-plugin-mpn-activation
+          ./nodebb activate nodebb-plugin-mpn-support
           export MPN_ACTIVATION_HMAC_KEY=$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')
           export MPN_ACTIVATION_SIGNING_KEY=$(node -e 'console.log(require("crypto").generateKeyPairSync("ed25519").privateKey.export({format:"der",type:"pkcs8"}).toString("base64"))')
           ./nodebb build > "$RUNNER_TEMP/nodebb-build.log" 2>&1

@@ -32,7 +32,7 @@ test('all 14 original landing pages render through NodeBB Benchpress with local 
 		}
 	}
 });
-test('authenticated users can find their profile and CD keys in both navigation layouts in all supported languages', async () => {
+test('all users can find support and signed-in users can find profile and CD keys in all supported languages', async () => {
 	const header = fs.readFileSync(path.join(__dirname, '../templates/partials/header/brand.tpl'), 'utf8');
 	const langCodes = { en: 'en-GB', zh: 'zh-CN', 'pt-br': 'pt-BR' };
 	for (const locale of locales) {
@@ -46,6 +46,11 @@ test('authenticated users can find their profile and CD keys in both navigation 
 		assert.ok(html.includes('href="/forum/my-servers">' + dictionary['my-servers'] + '</a>'), locale);
 		assert.ok(html.includes('href="/forum/me">' + dictionary.profile + '</a>'), locale);
 		assert.ok(topbar.includes('href="/forum/my-servers">' + dictionary['my-servers'] + '</a>'), locale);
+		const supportLink = 'href="/forum/support">' + dictionary['support-center'] + '</a>';
+		assert.ok(html.includes(supportLink), locale);
+		assert.ok(topbar.includes(supportLink), locale);
+		assert.ok((await benchpress.compileRender(template, { ...data, loggedIn: false })).includes(supportLink), locale);
+		assert.ok((await benchpress.compileRender(header, { ...data, mpnAccount: { ...account, signedIn: false } })).includes(supportLink), locale);
 		assert.doesNotMatch(html, /global:profile|mpanel:profile|mpanel:my-servers|href="\/forum\/(?:login|register)"/);
 		assert.doesNotMatch(await benchpress.compileRender(template, { ...data, loggedIn: false }), /href="\/forum\/my-servers"/);
 		assert.doesNotMatch(await benchpress.compileRender(header, { ...data, mpnAccount: { ...account, signedIn: false } }), /href="\/forum\/my-servers"/);
