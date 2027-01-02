@@ -32,6 +32,12 @@ test('all 14 original landing pages render through NodeBB Benchpress with local 
 		}
 	}
 });
+test('signed-in landing uses the actual NodeBB profile translation key', async () => {
+	const landing = landingData('vi', '/forum');
+	const html = await benchpress.compileRender(template, { landing, config: { relative_path: '/forum' }, loggedIn: true });
+	assert.match(html, /href="\/forum\/me">global:header\.profile<\/a>/);
+	assert.doesNotMatch(html, /global:profile|href="\/forum\/(?:login|register)"/);
+});
 test('locale normalization, zero count and unavailable data', () => {
 	assert.equal(landingData('zh-CN').locale, 'zh');
 	assert.equal(landingData('pt-BR').locale, 'pt-br');
