@@ -70,7 +70,10 @@ jobs:
           curl -fsS 'http://127.0.0.1:4599/landing?lang=vi' -o "$RUNNER_TEMP/landing-vi.html"
           grep -q 'Bảng điều khiển VPS' "$RUNNER_TEMP/landing-vi.html"
           curl -fsS 'http://127.0.0.1:4599/api/landing?lang=vi' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{let v=JSON.parse(s);if(v.landing?.locale!=="vi")process.exit(1)})'
-          curl -fsS http://127.0.0.1:4599/docs/vi/intro -o /dev/null
+          curl -fsS http://127.0.0.1:4599/docs/vi/intro -o "$RUNNER_TEMP/docs-vi.html"
+          grep -q 'mpn-doc-shell' "$RUNNER_TEMP/docs-vi.html"
+          grep -q 'Bắt đầu' "$RUNNER_TEMP/docs-vi.html"
+          curl -fsS "http://127.0.0.1:4599/api/docs/vi/install?lang=en-GB" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{let v=JSON.parse(s);if(v.locale!=="en"||v.docSlug!=="install")process.exit(1)})'
           curl -fsS http://127.0.0.1:4599/docs-assets/vi/site-databases.png -o /dev/null
           curl -fsS http://127.0.0.1:4599/assets/plugins/nodebb-theme-harbor/landing/logo.svg -o /dev/null
           curl -fsS http://127.0.0.1:4599/assets/plugins/nodebb-theme-harbor/ibmplex/ibm-plex-sans-latin-400-normal.woff2 -o /dev/null

@@ -47,3 +47,15 @@ test('invalid URL language does not replace a valid cookie', async () => {
  await theme.applyLanguageCookie({req,res:{cookie:()=>assert.fail('invalid choice persisted')}});
  assert.equal(req.query.lang,'vi');
 });
+
+test('localized docs deep links update the shared forum language and URL lang wins', async () => {
+ const theme=loadTheme();
+ let saved;
+ const res={cookie:(key,value)=>{saved=value;}};
+ const req={query:{},cookies:{'mp-lang':'en-GB'},method:'GET',path:'/docs/vi/install'};
+ await theme.applyLanguageCookie({req,res});
+ assert.equal(req.query.lang,'vi'); assert.equal(saved,'vi');
+ const apiReq={query:{lang:'fil'},cookies:{'mp-lang':'vi'},method:'GET',path:'/api/docs/vi/install'};
+ await theme.applyLanguageCookie({req:apiReq,res});
+ assert.equal(apiReq.query.lang,'fil'); assert.equal(saved,'fil');
+});

@@ -80,6 +80,13 @@
 		document.cookie = `${COOKIE}=${lang}; Path=${path || '/'}; Max-Age=31536000; SameSite=Lax${secure}`;
 		await saveForMember(lang);
 		const url = new URL(location.href);
+		const docsRoot = path + '/docs';
+		if (url.pathname === docsRoot || url.pathname.startsWith(docsRoot + '/')) {
+			const code = ({'en-GB':'en','zh-CN':'zh','pt-BR':'pt-br'})[lang] || lang;
+			const parts = url.pathname.slice(docsRoot.length).split('/').filter(Boolean);
+			url.pathname = docsRoot + '/' + code + '/' + (parts.slice(1).join('/') || 'intro');
+			url.hash = ''; // heading IDs are localized; stay on the translated article
+		}
 		url.searchParams.set('lang', lang);
 		location.assign(url.href);
 	});

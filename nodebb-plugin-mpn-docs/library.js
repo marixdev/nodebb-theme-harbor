@@ -6,8 +6,7 @@ const nconf = nodebb.require('nconf');
 const helpers = nodebb.require('./src/routes/helpers');
 const base = nconf.get('relative_path') || '';
 const snapshotPath = process.env.MPN_DOCS_SNAPSHOT;
-const locales = ['en','vi','zh','ja','ko','de','fr','es','pt-br','id','ru','tr','th','fil'];
-const labels = ['English','Tiếng Việt','简体中文','日本語','한국어','Deutsch','Français','Español','Português (Brasil)','Bahasa Indonesia','Русский','Türkçe','ไทย','Filipino'];
+const { locales,tags,selectLocale,strings,sidebar,decorate } = require('./presentation');
 const slugRE = /^[a-z0-9-]+(?:\/[a-z0-9-]+)?$/;
 const assetRE = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+\.(png|jpe?g|webp)$/i;
 let current;
@@ -42,32 +41,26 @@ async function snapshot() {
   }
   return current||null;
 }
-function sidebar(pages,locale,selected) {
-  const list=[...pages.values()].filter(p=>p.locale===locale);
-  const order=['intro','install','setup','login','overview','quick-search','changelog'];
-  const rank=p=>order.includes(p.slug)?order.indexOf(p.slug):order.length;
-  return list.sort((a,b)=>rank(a)-rank(b)||a.slug.localeCompare(b.slug)).map(p=>({title:p.title,href:href(locale,p.slug),selected:p.slug===selected,child:p.slug.includes('/')}));
-}
 async function render(req,res) {
   const data=await snapshot();
   if(!data) return res.status(503).send('Documentation temporarily unavailable');
-  const chosen = String(req.query.lang || res.locals.config?.userLang || 'en').toLowerCase();
-  const preferred = chosen === 'zh-cn' ? 'zh' : chosen.startsWith('en-') ? 'en' : chosen;
-  const locale=req.params.locale||(locales.includes(preferred)?preferred:'en');
-  if(!locales.includes(locale)) return res.sendStatus(404);
+  if(req.params.locale&&!locales.includes(req.params.locale)) return res.sendStatus(404);
+  const locale=selectLocale(req.query.lang,req.params.locale,res.locals.config?.userLang);
   const slug=[req.params.section,req.params.page].filter(Boolean).join('/')||'intro';
   if(!slugRE.test(slug)) return res.sendStatus(404);
   const query=typeof req.query.q==='string'?req.query.q.trim().slice(0,100):'';
   const page=data.pages.get(locale+'/'+slug)||data.pages.get('en/'+slug);
   if(!page) return res.sendStatus(404);
-  const list=sidebar(data.pages,locale,slug);
+  const groups=sidebar(data.pages,locale,slug,href);
+  const list=groups.flatMap(group=>group.items);
+  const text=strings(locale);
   const index=list.findIndex(p=>p.selected);
   const queryLower=query.toLocaleLowerCase();
   const results=query?[...data.pages.values()].filter(p=>p.locale===locale).map(p=>({p,rank:(p.title.toLocaleLowerCase().includes(queryLower)?2:0)+(p.search.toLocaleLowerCase().includes(queryLower)?1:0)})).filter(x=>x.rank>0).sort((a,b)=>b.rank-a.rank).slice(0,30).map(({p})=>({title:p.title,href:href(locale,p.slug),description:p.description})):[];
-  res.render('mpn-docs',{ title:page.title,description:page.description,locale,searchUrl:`${base}/docs/${locale}`,query,results,searching:!!query,links:list,
+  res.render('mpn-docs',{ title:query?text.results:page.title,description:page.description,locale,docLang:tags[locale],docSlug:slug,searchUrl:`${base}/docs/${locale}`,query,results,searching:!!query,groups,text,
     previous:index>0?list[index-1]:null,next:index>=0&&index<list.length-1?list[index+1]:null,
-    fallback:page.locale!==locale,html:page.html,toc:page.toc,
-    languages:locales.map((lang,i)=>({label:labels[i],href:href(lang,data.pages.has(lang+'/'+slug)?slug:'intro'),current:lang===locale})) });
+    fallback:page.locale!==locale,articleLang:tags[page.locale],html:decorate(page.html,locale),
+    toc:page.toc.map(item=>({...item,child:item.depth===3})) });
 }
 exports.init=async ({router})=>{
   helpers.setupPageRoute(router,'/docs',[],render);

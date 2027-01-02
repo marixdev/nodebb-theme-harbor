@@ -1,0 +1,226 @@
+[
+  {
+    "label": "Getting started",
+    "labels": {
+      "en": "Getting started",
+      "vi": "Bắt đầu",
+      "zh": "入门",
+      "ja": "はじめに",
+      "ko": "시작하기",
+      "de": "Erste Schritte",
+      "fr": "Premiers pas",
+      "es": "Primeros pasos",
+      "pt-br": "Primeiros passos",
+      "id": "Memulai",
+      "ru": "Начало работы",
+      "tr": "Başlarken",
+      "th": "เริ่มต้นใช้งาน",
+      "fil": "Pagsisimula"
+    },
+    "slugs": [
+      "intro",
+      "install",
+      "setup",
+      "login",
+      "overview",
+      "quick-search",
+      "changelog"
+    ]
+  },
+  {
+    "label": "Websites",
+    "labels": {
+      "en": "Websites",
+      "vi": "Website",
+      "zh": "网站",
+      "ja": "ウェブサイト",
+      "ko": "웹사이트",
+      "de": "Websites",
+      "fr": "Sites web",
+      "es": "Sitios web",
+      "pt-br": "Sites",
+      "id": "Situs web",
+      "ru": "Сайты",
+      "tr": "Web siteleri",
+      "th": "เว็บไซต์",
+      "fil": "Mga website"
+    },
+    "slugs": [
+      "websites",
+      "websites/add",
+      "websites/overview-tab",
+      "websites/files",
+      "websites/ssh",
+      "websites/databases",
+      "websites/backups",
+      "websites/ssl",
+      "websites/vhost",
+      "websites/cron",
+      "websites/background",
+      "websites/logs",
+      "websites/terminal",
+      "websites/wordpress"
+    ]
+  },
+  {
+    "label": "Tools",
+    "labels": {
+      "en": "Tools",
+      "vi": "Công cụ",
+      "zh": "工具",
+      "ja": "ツール",
+      "ko": "도구",
+      "de": "Werkzeuge",
+      "fr": "Outils",
+      "es": "Herramientas",
+      "pt-br": "Ferramentas",
+      "id": "Alat",
+      "ru": "Инструменты",
+      "tr": "Araçlar",
+      "th": "เครื่องมือ",
+      "fil": "Mga tool"
+    },
+    "slugs": [
+      "tools/website-speed-test",
+      "tools/cloudflare-dns",
+      "tools/local-dns"
+    ]
+  },
+  {
+    "label": "Email",
+    "labels": {
+      "en": "Email",
+      "vi": "Email",
+      "zh": "邮件",
+      "ja": "メール",
+      "ko": "이메일",
+      "de": "E-Mail",
+      "fr": "E-mail",
+      "es": "Correo",
+      "pt-br": "E-mail",
+      "id": "Email",
+      "ru": "Почта",
+      "tr": "E-posta",
+      "th": "อีเมล",
+      "fil": "Email"
+    },
+    "slugs": [
+      "email",
+      "email/webmail",
+      "email/cloudflare"
+    ]
+  },
+  {
+    "label": "Monitoring",
+    "labels": {
+      "en": "Monitoring",
+      "vi": "Giám sát",
+      "zh": "监控",
+      "ja": "監視",
+      "ko": "모니터링",
+      "de": "Überwachung",
+      "fr": "Surveillance",
+      "es": "Monitorización",
+      "pt-br": "Monitoramento",
+      "id": "Pemantauan",
+      "ru": "Мониторинг",
+      "tr": "İzleme",
+      "th": "การตรวจสอบ",
+      "fil": "Monitoring"
+    },
+    "slugs": [
+      "monitor",
+      "notify",
+      "activity"
+    ]
+  },
+  {
+    "label": "Firewall",
+    "labels": {
+      "en": "Firewall",
+      "vi": "Tường lửa",
+      "zh": "防火墙",
+      "ja": "ファイアウォール",
+      "ko": "방화벽",
+      "de": "Firewall",
+      "fr": "Pare-feu",
+      "es": "Cortafuegos",
+      "pt-br": "Firewall",
+      "id": "Firewall",
+      "ru": "Брандмауэр",
+      "tr": "Güvenlik duvarı",
+      "th": "ไฟร์วอลล์",
+      "fil": "Firewall"
+    },
+    "slugs": [
+      "firewall"
+    ]
+  },
+  {
+    "label": "Services",
+    "labels": {
+      "en": "Services",
+      "vi": "Dịch vụ",
+      "zh": "服务",
+      "ja": "サービス",
+      "ko": "서비스",
+      "de": "Dienste",
+      "fr": "Services",
+      "es": "Servicios",
+      "pt-br": "Serviços",
+      "id": "Layanan",
+      "ru": "Службы",
+      "tr": "Hizmetler",
+      "th": "บริการ",
+      "fil": "Mga serbisyo"
+    },
+    "slugs": [
+      "services"
+    ]
+  },
+  {
+    "label": "Security",
+    "labels": {
+      "en": "Security",
+      "vi": "Bảo mật",
+      "zh": "安全",
+      "ja": "セキュリティ",
+      "ko": "보안",
+      "de": "Sicherheit",
+      "fr": "Sécurité",
+      "es": "Seguridad",
+      "pt-br": "Segurança",
+      "id": "Keamanan",
+      "ru": "Безопасность",
+      "tr": "Güvenlik",
+      "th": "ความปลอดภัย",
+      "fil": "Seguridad"
+    },
+    "slugs": [
+      "security"
+    ]
+  },
+  {
+    "label": "Account settings",
+    "labels": {
+      "en": "Account settings",
+      "vi": "Cài đặt tài khoản",
+      "zh": "账户设置",
+      "ja": "アカウント設定",
+      "ko": "계정 설정",
+      "de": "Kontoeinstellungen",
+      "fr": "Paramètres du compte",
+      "es": "Ajustes de la cuenta",
+      "pt-br": "Configurações da conta",
+      "id": "Pengaturan akun",
+      "ru": "Настройки учётной записи",
+      "tr": "Hesap ayarları",
+      "th": "การตั้งค่าบัญชี",
+      "fil": "Mga setting ng account"
+    },
+    "slugs": [
+      "account-settings",
+      "users"
+    ]
+  }
+]

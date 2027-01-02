@@ -248,3 +248,6 @@ nav.sidebar .nav-link { min-height: 38px; }
   .mp-toplinks a { padding: .25rem .45rem; font-size: .85rem; }
   .categories-list > li, .topics-list > li { padding: .85rem !important; }
 }
+
+// Docs plugin enables this form only on its own pages.
+.mp-docs-search { display: none; }

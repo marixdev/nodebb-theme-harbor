@@ -3,6 +3,13 @@
 		<div component="brand/wrapper" class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
 			<a class="mp-landing-brand text-decoration-none" href="{relative_path}/landing"><img src="{relative_path}/assets/plugins/nodebb-theme-harbor/landing/logo.svg" alt="" width="36" height="26"><span>Mini Panel</span></a>
 		</div>
+		<form class="mp-docs-search" action="{relative_path}/docs" method="get" role="search">
+			<i class="fa fa-search" aria-hidden="true"></i>
+			<input type="search" name="q" placeholder="{{tx("global:search")}}" aria-label="{{tx("global:search")}}" autocomplete="off">
+			<button type="submit" aria-label="{{tx("global:search")}}" title="{{tx("global:search")}}"><i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+			<kbd aria-hidden="true">Ctrl K</kbd>
+		</form>
+
 		<nav class="mp-toplinks d-flex align-items-center gap-1 flex-wrap" aria-label="{{tx("mpanel:project-links")}}">
 			<a href="{relative_path}/docs">{{tx("mpanel:docs")}}</a>
 			<a href="{relative_path}/categories">{{tx("mpanel:categories")}}</a>

@@ -22,7 +22,9 @@ function normalizeLanguage(value) {
 // Persist explicit, supported URL choices before NodeBB builds page/API data.
 theme.applyLanguageCookie = async function (data) {
 	const { req, res } = data;
-	const explicit = normalizeLanguage(req.query.lang);
+	// A direct localized docs URL is an explicit site-wide language choice.
+	const docsRoute = /^\/(?:api\/)?docs\/([a-zA-Z-]+)(?:\/|$)/.exec(req.path);
+	const explicit = normalizeLanguage(req.query.lang) || (docsRoute ? normalizeLanguage(docsRoute[1]) : null);
 	const stored = normalizeLanguage(req.cookies?.[LANG_COOKIE]);
 	if (explicit) {
 		req.query.lang = explicit;
