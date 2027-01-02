@@ -9,6 +9,19 @@ const nconf = require.main.require('nconf');
 
 const theme = Object.create(harmony);
 
+// Header templates use separate render data, not the page's loggedIn property.
+theme.filterMiddlewareRenderHeader = async function (data) {
+	data = await harmony.filterMiddlewareRenderHeader.call(this, data);
+	const { accountNavigation } = require('./landing');
+	const lang = data.req.query.lang || data.res.locals.config?.userLang || 'en-GB';
+	data.templateData.mpnAccount = {
+		...accountNavigation(lang, nconf.get('relative_path') || ''),
+		signedIn: Number(data.req.uid) > 0,
+	};
+	return data;
+};
+
+
 // Lets guests and members pick a language from the header switcher.
 // NodeBB validates req.query.lang against installed languages right after this hook.
 function normalizeLanguage(value) {

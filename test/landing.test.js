@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const benchpress = require('benchpressjs');
 const sass = require('sass');
-const { landingData, locales } = require('../landing');
+const { landingData, locales, accountNavigation } = require('../landing');
 const assetList = new Set(require('../landing/assets.json'));
 const template = fs.readFileSync(path.join(__dirname, '../templates/mpn-landing.tpl'), 'utf8');
 benchpress.registerHelper('tx', key => key);
@@ -41,13 +41,14 @@ test('authenticated users can find their profile and CD keys in both navigation 
 		const landing = landingData(locale, '/forum');
 		const data = { landing, config: { relative_path: '/forum', theme: {} }, relative_path: '/forum' };
 		const html = await benchpress.compileRender(template, { ...data, loggedIn: true });
-		const topbar = await benchpress.compileRender(header, { ...data, loggedIn: true });
+		const account = accountNavigation(locale, '/forum');
+		const topbar = await benchpress.compileRender(header, { ...data, mpnAccount: { ...account, signedIn: true } });
 		assert.ok(html.includes('href="/forum/my-servers">' + dictionary['my-servers'] + '</a>'), locale);
 		assert.ok(html.includes('href="/forum/me">' + dictionary.profile + '</a>'), locale);
 		assert.ok(topbar.includes('href="/forum/my-servers">' + dictionary['my-servers'] + '</a>'), locale);
 		assert.doesNotMatch(html, /global:profile|mpanel:profile|mpanel:my-servers|href="\/forum\/(?:login|register)"/);
 		assert.doesNotMatch(await benchpress.compileRender(template, { ...data, loggedIn: false }), /href="\/forum\/my-servers"/);
-		assert.doesNotMatch(await benchpress.compileRender(header, { ...data, loggedIn: false }), /href="\/forum\/my-servers"/);
+		assert.doesNotMatch(await benchpress.compileRender(header, { ...data, mpnAccount: { ...account, signedIn: false } }), /href="\/forum\/my-servers"/);
 	}
 	benchpress.registerHelper('tx', key => key);
 });
